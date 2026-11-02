@@ -1,2 +1,17 @@
-# chunklab-astrophysics
-Interactive, offline astrophysics learning course
+# Astrophysics ChunkLab
+
+Offline, browser-based interactive astrophysics lessons, organized conceptually around Carroll & Ostlie's *An Introduction to Modern Astrophysics*.
+
+## Initial course package
+- **A01** — Celestial Sphere
+- **A02** — Earth's Rotation and Diurnal Motion
+- `index.html` — course launcher
+- `Launch_Astrophysics_ChunkLab.bat` — Windows launch helper
+
+Lessons use the browser's local storage to save responses, competence and review history. Keep the lesson file paths and progress-storage keys stable across upgrades. Do not store personal progress data in GitHub.
+
+## Approved A02 correction (Nov 2, 2026)
+Replace the misleading rotation drawing in the first section with interactive oblique and north-polar perspectives, and correct the repeated schematic in the representations section. Preserve sliders, quarter-turn control, questions and saved learning records.
+
+## Working process
+Commit the original lesson files to this repository as the canonical source. Make future course updates here, and distribute a Windows ZIP for offline use.
