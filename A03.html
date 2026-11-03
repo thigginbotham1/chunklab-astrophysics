@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astrophysics ChunkLab · A03 — Celestial Coordinates</title>
+<style>
+:root{font-family:Segoe UI,system-ui,sans-serif;background:#0b1422;color:#ecf4fa}*{box-sizing:border-box}body{margin:0}header{padding:18px 4vw;background:#12263a;border-bottom:1px solid #39576e;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:#88e3ce}h1{font-size:23px;margin:4px 0}h2{font-size:25px;margin:7px 0 13px}h3{font-size:18px}p,li{line-height:1.6;color:#c6d8e7}.tag{color:#87e6c9;font-size:12px;letter-spacing:.07em;font-weight:750}.layout{max-width:1400px;margin:auto;display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;padding:20px}aside,main{border:1px solid #3a5971;border-radius:13px;background:#14283d;padding:19px}aside{align-self:start;position:sticky;top:12px}nav button{width:100%;border:0;border-radius:8px;background:transparent;color:#d8e5ed;text-align:left;padding:11px 8px;cursor:pointer;margin:2px 0}nav button.active{background:#295769}button{font:inherit;cursor:pointer}button.action{background:#224c5e;border:1px solid #5b8d9a;color:#fff;padding:10px 14px;border-radius:8px}button.primary{background:#82e2c5;color:#09252d;border:0;border-radius:8px;padding:10px 14px;font-weight:750}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #ffce75;outline-offset:2px}.step{display:none}.step.active{display:block}.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,1fr);gap:16px}.viz,.panel{background:#0b2034;border:1px solid #42647d;border-radius:12px;padding:14px}.viz svg{width:100%;height:auto;display:block}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.controls label{display:block;font-size:14px;color:#d3e5f0}.controls input{width:100%;accent-color:#81e3c5}.controls output{color:#8eefd4;font-weight:700}input[type=range]{cursor:pointer}.note{background:#214053;border-left:4px solid #8ae3cb;border-radius:8px;padding:13px;margin:13px 0;line-height:1.55}.small{font-size:13px;color:#adbfce}.formula{font-family:Cambria Math,Georgia,serif;font-size:21px;color:#f1ddb0;line-height:1.8;overflow-wrap:anywhere}.answer{color:#a8efd6;font-weight:750}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px;border-bottom:1px solid #385269}th{color:#a2e6d7}.buttons{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}.q{background:#1d384d;border:1px solid #48667e;border-radius:10px;padding:13px;margin:12px 0}.q label{display:block;margin:9px 0;cursor:pointer}.q input{margin-right:7px}textarea{width:100%;background:#112e44;border:1px solid #5c8397;border-radius:8px;color:#fff;padding:11px;font:inherit;min-height:80px}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{padding:9px 12px;border:1px solid #577889;border-radius:8px;background:#1b3a4f;color:#fff}.tabs button.active{background:#28796d}.meter{height:8px;background:#385168;border-radius:8px;overflow:hidden}.meter div{height:100%;background:#8ce5c9;width:0}.out{font-weight:750;color:#9ef4d7}.hint{color:#f2d79f}.hidden{display:none}.axis{fill:#d0e7f0;font:13px Segoe UI,sans-serif}.minor{fill:#9eb6c9;font:11px Segoe UI,sans-serif}@media(max-width:880px){.layout,.two,.grid2,.controls{grid-template-columns:1fr}aside{position:static}}
+</style></head><body>
+<header><div><div class="tag">ASTROPHYSICS CHUNKLAB · OFFLINE COURSE · REVIEW VERSION</div><h1>A03 — Celestial Coordinate Systems</h1></div><div><a href="index.html">Course home</a> · <a href="A01.html">A01</a> · <a href="A02.html">A02</a></div></header>
+<div class="layout"><aside><div class="tag">A03 SECTIONS</div><nav id="nav"></nav><hr style="border:0;border-top:1px solid #36566e"><p>A03 demonstrated competence</p><strong id="sideScore">Not assessed</strong><div class="meter" style="margin:12px 0"><div id="sideMeter"></div></div><p class="small">Works offline. Uses the same local progress record as A01 and A02.</p></aside>
+<main>
+<section class="step active"><div class="tag">1 · EXPERIENCE BEFORE DEFINITIONS</div><h2>One star, two descriptions</h2><p>Imagine pointing to one distant star. Its direction relative to the celestial equator can remain fixed while its position above <em>your</em> horizon changes as Earth turns. Try moving the clock before reading the definitions.</p>
+<div class="controls">
+<label>Observer latitude: <output id="phiOut"></output><input id="phi" type="range" min="-60" max="60" step="5" value="35"></label>
+<label>Local sidereal time: <output id="lstOut"></output><input id="lst" type="range" min="0" max="24" step=".25" value="7"></label>
+<label>Star right ascension: <output id="raOut"></output><input id="ra" type="range" min="0" max="24" step=".25" value="5"></label>
+<label>Star declination: <output id="decOut"></output><input id="dec" type="range" min="-75" max="75" step="5" value="20"></label>
+</div>
+<div class="grid2" style="margin-top:15px">
+<div class="viz"><strong>Equatorial coordinates · fixed star grid</strong><svg id="eq" viewBox="0 0 480 285" role="img" aria-label="Right ascension and declination grid, with adjustable star and sidereal meridian"></svg><div class="small">RA grows eastward along the horizontal axis; declination grows northward. The meridian line moves with sidereal time.</div></div>
+<div class="viz"><strong>Your local sky · zenith-centered compass</strong><svg id="sky" viewBox="0 0 480 285" role="img" aria-label="Zenith at center, local horizon as compass ring, and computed star position"></svg><div class="small">Center = zenith (+90° altitude); outer circle = horizon (0°). Below-horizon stars are shown outside the horizon circle.</div></div>
+</div>
+<div class="note" id="readout" aria-live="polite"></div><button id="quarter" class="action">Advance 6 sidereal hours</button> <button id="reset" class="action">Reset experiment</button>
+<p><strong>Predict:</strong> As you increase sidereal time while keeping RA and declination fixed, which coordinates change? What remains the same?</p>
+<textarea data-note="prediction" aria-label="Your initial prediction" placeholder="Write your prediction; it is saved locally."></textarea>
+<div class="buttons"><span></span><button class="primary next">Name the coordinates →</button></div></section>
+
+<section class="step"><div class="tag">2 · RECONSTRUCT THE COORDINATE SYSTEMS</div><h2>What are we measuring?</h2>
+<div class="grid2">
+<div class="panel"><h3>Horizontal: Altitude / Azimuth</h3><p><strong>Altitude</strong> h is angular height above the local horizon (−90° to +90°). <strong>Azimuth</strong> A is compass bearing clockwise from north: N 0°, E 90°, S 180°, W 270°.</p><p>These depend on observer position and observation time.</p></div>
+<div class="panel"><h3>Equatorial: Right Ascension / Declination</h3><p><strong>Declination</strong> δ measures north/south of the celestial equator (−90° to +90°). <strong>Right ascension</strong> α measures eastward from the equinox reference direction along the celestial equator, conventionally in hours (0h to 24h).</p><p>Catalog coordinates use a specified celestial reference frame and epoch; they do not spin with your local horizon.</p></div>
+</div>
+<div class="panel" style="margin-top:14px"><h3>The connecting quantity: hour angle</h3><p>Local sidereal time (LST) tells which right ascension is currently on the observer's upper meridian. An object's <strong>hour angle</strong> H measures its position westward from that meridian.</p><div class="formula">H = LST − α</div><p>Wrap angles by 24h when needed. A positive hour angle means the star has moved west of the meridian; a negative one means it is east of it. One hour of RA or hour angle equals 15°.</p><table><tr><th>Coordinate</th><th>Reference</th><th>Time-dependent?</th></tr><tr><td>RA α, Dec δ</td><td>Celestial equator / equinox</td><td>Approximately fixed for a catalog star</td></tr><tr><td>Altitude h, Azimuth A</td><td>Local horizon / true north</td><td>Generally yes</td></tr><tr><td>Hour angle H</td><td>Local meridian</td><td>Yes</td></tr></table></div>
+<div class="buttons"><button class="action back">← Experiment</button><button class="primary next">Connect geometry →</button></div></section>
+
+<section class="step"><div class="tag">3 · GEOMETRIC CONSTRUCTION</div><h2>Derive the altitude equation</h2><p>Rather than memorize a formula, choose a coordinate frame centered on the observer with its z-axis pointing to the north celestial pole, x-axis on the celestial equator toward the upper meridian, and y-axis toward the eastern equatorial direction.</p>
+<div class="two"><div class="viz"><svg viewBox="0 0 560 330" role="img" aria-label="Geometric vector construction showing north pole, equatorial meridian, zenith and star vectors">
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#a8efce" stroke-width="1.5"/></marker></defs>
+<ellipse cx="270" cy="205" rx="167" ry="69" fill="none" stroke="#5786a4" stroke-width="2"/>
+<line x1="270" y1="260" x2="270" y2="28" stroke="#c4d8e8" stroke-dasharray="6 5" stroke-width="2"/>
+<line x1="270" y1="205" x2="458" y2="205" stroke="#7d9cb8" stroke-width="2"/>
+<line x1="270" y1="205" x2="118" y2="271" stroke="#7d9cb8" stroke-width="2"/>
+<line x1="270" y1="205" x2="385" y2="60" stroke="#89e5c4" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="270" y1="205" x2="411" y2="118" stroke="#f2d392" stroke-width="3"/>
+<path d="M323 205 Q337 162 354 139" fill="none" stroke="#8ce5cb" stroke-width="2"/><path d="M315 204 Q329 198 345 189" fill="none" stroke="#f2d392" stroke-width="2"/>
+<circle cx="270" cy="205" r="5" fill="white"/>
+<g class="axis"><text x="278" y="25">North celestial pole (+z)</text><text x="462" y="206">Meridian equator (+x)</text><text x="67" y="287">East equator (+y)</text><text x="391" y="56" fill="#8ce5cb">Zenith vector z</text><text x="415" y="117" fill="#f4d496">Star vector s</text><text x="342" y="161" fill="#8ce5cb">latitude φ</text><text x="343" y="223" fill="#f4d496">H</text></g>
+</svg><div class="small">Conceptual vector directions (not to scale). The formula below, not the schematic angles, gives exact geometry.</div></div>
+<div class="panel"><h3>Build two unit vectors</h3><p>Define the observer's zenith direction and star direction in this equatorial frame:</p>
+<div class="formula">z = (cos φ, 0, sin φ)</div><div class="formula">s = (cos δ cos H, −cos δ sin H, sin δ)</div>
+<p>Why the minus sign? Hour angle increases westward, but our y-axis points eastward.</p><p>The angle between zenith and star is the zenith distance, 90° − h. The dot product of two unit vectors is therefore:</p><div class="formula">z · s = cos(90° − h) = sin h</div></div></div>
+<div class="panel" style="margin-top:14px"><strong>Multiply matching vector components</strong><div class="formula">sin h = cos φ cos δ cos H + 0 + sin φ sin δ</div>
+<div class="note"><strong>Result:</strong><div class="formula">sin h = sin φ sin δ + cos φ cos δ cos H</div>
+Then h = arcsin(the right-hand side). This is the altitude equation for a spherical Earth with an ideal geometric horizon; apparent refraction, parallax and horizon obstructions are omitted.</div></div>
+<h3>Test the structure in special cases</h3><div class="grid2"><div class="panel"><strong>Star on the meridian: H = 0°</strong><p>cos H = 1, so sin h = cos(φ − δ). Thus, upper-meridian altitude is:</p><div class="formula">h = 90° − |φ − δ|</div><p>for the usual declination and latitude range.</p></div><div class="panel"><strong>Observer on equator, star on equator</strong><p>φ = 0°, δ = 0°. The equation becomes sin h = cos H. The star is overhead at H = 0 and on the horizon at H = ±90°.</p></div></div>
+<div class="buttons"><button class="action back">← Coordinates</button><button class="primary next">Use different perspectives →</button></div></section>
+
+<section class="step"><div class="tag">4 · MULTIPLE REPRESENTATIONS</div><h2>Same relation, five views</h2><div class="tabs" id="tabs"></div><div class="note" id="viewText"></div><h3>Make a numerical prediction</h3><p>At latitude <strong>40° N</strong>, a star at declination <strong>+20°</strong> crosses the upper meridian. Predict its altitude before revealing it.</p><textarea data-note="meridian" placeholder="Show your reasoning."></textarea><p><button id="reveal" class="action">Reveal reasoning</button></p><div class="note hidden" id="revealText">At upper transit, H = 0. The meridian altitude is 90° − |40° − 20°| = <strong>70°</strong>. You can also obtain it from the full trigonometric formula.</div>
+<h3>Azimuth from the same geometry</h3><p>Let E = −cos δ sin H be the eastward direction component, and N = cos φ sin δ − sin φ cos δ cos H be the northward component. Then:</p><div class="formula">A = atan2(E, N), clockwise from north</div><p>Use the two-argument inverse tangent to select the correct quadrant. Exactly at zenith or nadir, azimuth is undefined. Some software adopts other azimuth zero conventions, so check the convention when importing telescope data.</p>
+<div class="buttons"><button class="action back">← Derivation</button><button class="primary next">Try problems →</button></div></section>
+
+<section class="step"><div class="tag">5 · RETRIEVAL AND APPLICATION</div><h2>Show what you understand</h2><p>Answer without returning to the explanation if possible. The score is recorded only when all questions are answered.</p>
+<div id="quiz"></div><button class="primary" id="grade">Record A03 evaluation</button><div id="feedback" aria-live="polite"></div>
+<div class="buttons"><button class="action back">← Representations</button><button class="primary next">Review one older chunk →</button></div></section>
+
+<section class="step"><div class="tag">6 · ONE ADAPTIVE CUMULATIVE REVIEW</div><h2>Reconnect one earlier chunk</h2><p>The selector chooses <strong>exactly one</strong> prior module (A01 or A02), considering demonstrated competence, recency and previous A03 reviews. It will not give you two older-module assessments in this lesson.</p>
+<div class="note" id="reviewWhy"></div><h3 id="reviewTitle"></h3><div id="reviewQuestion" class="q"></div><button class="primary" id="reviewGrade">Record retrieval</button><div id="reviewFeedback"></div>
+<div class="buttons"><button class="action back">← A03 evaluation</button><button class="primary next">My competence record →</button></div></section>
+
+<section class="step"><div class="tag">7 · PROGRESS</div><h2>What has been retained?</h2><div id="summary" class="note"></div><p>Competence is estimated from recent recorded attempts. The previous-module selection uses a weighted weakness-and-spacing rule, not a proof of mastery. It remains possible to repeat a lesson or redo its assessment at a later time.</p><button id="redo" class="action">Revisit coordinate experiment</button> <a href="index.html">Course home</a></section>
+</main></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id), all=s=>Array.from(document.querySelectorAll(s)), key='astrochunklab_v1', rad=Math.PI/180;
+let data={};try{data=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(e){}
+data.a01 ||= {attempts:[],notes:{}}; data.a02 ||= {attempts:[],notes:{},reviewAttempts:[]};data.a03 ||= {attempts:[],notes:{},reviewAttempts:[]};data.a03.attempts ||= [];data.a03.notes ||= []; if(Array.isArray(data.a03.notes))data.a03.notes={};data.a03.reviewAttempts ||= [];
+function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch(e){document.getElementById('storageMessage')?.remove();let p=document.createElement('p');p.id='storageMessage';p.className='hint';p.textContent='Your browser blocked local storage. Assessment will not persist.';document.querySelector('main').prepend(p)}}
+const titles=['1 · Experience','2 · Coordinates','3 · Derive altitude','4 · Five views','5 · Evaluation','6 · Prior review','7 · Progress'];let page=0;
+titles.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>go(i);$('nav').append(b)});
+function go(n){page=Math.max(0,Math.min(titles.length-1,n));all('.step').forEach((v,i)=>v.classList.toggle('active',i===page));all('#nav button').forEach((v,i)=>v.classList.toggle('active',i===page));window.scrollTo(0,0)}
+all('.next').forEach(b=>b.onclick=()=>go(page+1));all('.back').forEach(b=>b.onclick=()=>go(page-1));
+all('[data-note]').forEach(t=>{const k=t.dataset.note;t.value=data.a03.notes[k]||'';t.oninput=()=>{data.a03.notes[k]=t.value;save()}});
+function svg(tag,attrs,p){let el=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));p.append(el);return el}
+function line(p,x1,y1,x2,y2,stroke,width=1,dash){svg('line',{x1,y1,x2,y2,stroke,'stroke-width':width,...(dash?{'stroke-dasharray':dash}:{})},p)}
+function txt(p,x,y,value,cls='minor',anchor='middle'){let t=svg('text',{x,y,class:cls,'text-anchor':anchor},p);t.textContent=value;return t}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function wrap(v,m){return ((v%m)+m)%m}
+function signedHours(h){let n=wrap(h+12,24)-12;return (Math.round(n*100)/100)+' h'}
+function fmt(n){return (Math.round(n*10)/10).toFixed(1)+'°'}
+function draw(){const phi=+$('phi').value, lst=+$('lst').value,ra=+$('ra').value,dec=+$('dec').value;
+$('phiOut').textContent=phi+'°';$('lstOut').textContent=lst.toFixed(2)+' h';$('raOut').textContent=ra.toFixed(2)+' h';$('decOut').textContent=(dec>=0?'+':'')+dec+'°';
+const H=wrap(lst-ra+12,24)-12,hr=H*15*rad,p=phi*rad,d=dec*rad;
+const sh=Math.sin(p)*Math.sin(d)+Math.cos(p)*Math.cos(d)*Math.cos(hr);
+const h=Math.asin(clamp(sh,-1,1))/rad,E=-Math.cos(d)*Math.sin(hr),N=Math.cos(p)*Math.sin(d)-Math.sin(p)*Math.cos(d)*Math.cos(hr);
+const az=wrap(Math.atan2(E,N)/rad,360);const azDefined=Math.hypot(E,N)>1e-9;
+const q=$('eq');q.replaceChildren(); const x0=44,x1=462,y0=18,y1=250, xx=hours=>x0+(hours/24)*(x1-x0), yy=degrees=>y1-(degrees+90)/180*(y1-y0);
+for(let h0=0;h0<=24;h0+=6){let x=xx(h0);line(q,x,y0,x,y1,'#335672');txt(q,x,271,h0+'h')}
+for(let d0=-90;d0<=90;d0+=30){let y=yy(d0);line(q,x0,y,x1,y,'#355774');txt(q,39,y+4,d0+'°','minor','end')}
+line(q,xx(wrap(lst,24)),y0,xx(wrap(lst,24)),y1,'#8ee2c4',2,'6 4');
+let sx=xx(ra),sy=yy(dec);svg('circle',{cx:sx,cy:sy,r:7,fill:'#f4d391',stroke:'#fff','stroke-width':1},q);
+txt(q,clamp(sx+12,56,405),Math.max(14,sy-13),'STAR','axis','start');txt(q,285,15,'Green = local meridian (LST)','minor');
+const s=$('sky');s.replaceChildren();const cx=238,cy=143,R=103;
+svg('circle',{cx,cy,r:R,fill:'#13384e',stroke:'#8bd7c5','stroke-width':2},s);
+for(let alt=30;alt<=60;alt+=30)svg('circle',{cx,cy,r:R*(90-alt)/90,fill:'none',stroke:'#496d87','stroke-dasharray':'5 4'},s);
+line(s,cx-R-23,cy,cx+R+23,cy,'#3e647d');line(s,cx,cy-R-20,cx,cy+R+20,'#3e647d');
+txt(s,cx,cy-R-23,'N');txt(s,cx+R+21,cy+4,'E');txt(s,cx,cy+R+28,'S');txt(s,cx-R-21,cy+4,'W');
+svg('circle',{cx,cy,r:4,fill:'#8ce5cb'},s);txt(s,cx+8,cy-7,'zenith','minor','start');
+let rr=R*(90-h)/90;rr=clamp(rr,0,155);let aa=az*rad,px=cx+rr*Math.sin(aa),py=cy-rr*Math.cos(aa);
+svg('circle',{cx:px,cy:py,r:7,fill:h>=0?'#f4d391':'#c27e7e',stroke:'#fff','stroke-width':1.2},s);
+if(h<0)svg('circle',{cx:px,cy:py,r:12,fill:'none',stroke:'#c27e7e','stroke-dasharray':'3 3'},s);
+$('readout').innerHTML='<strong>Computed:</strong> H = '+signedHours(H)+' ('+fmt(H*15)+'), altitude h = <span class="out">'+fmt(h)+'</span>, azimuth A = <span class="out">'+(azDefined?fmt(az):'undefined at zenith/nadir')+'</span>. '+(h>=0?'The star is above the ideal horizon.':'The star is below the ideal horizon.')+'<br>Changing LST changes hour angle and local sky position; it does not change RA or declination.';
+}
+['phi','lst','ra','dec'].forEach(id=>$(id).addEventListener('input',draw));
+$('quarter').onclick=()=>{$('lst').value=wrap(+$('lst').value+6,24);draw()};$('reset').onclick=()=>{for(let [k,v] of Object.entries({phi:35,lst:7,ra:5,dec:20}))$(k).value=v;draw()};draw();
+const views=[
+['Geometric','RA and Dec label a fixed direction on the celestial sphere. The horizon and zenith are anchored to an observer turning with Earth. As the local horizon rotates beneath the fixed direction, Alt/Az changes.'],
+['Algebraic','First calculate hour angle H = LST − RA. Convert hours to degrees by multiplying by 15. Then evaluate sin h = sin φ sin δ + cos φ cos δ cos H. Calculate azimuth with east and north components.'],
+['Basis vectors','In an equatorial Cartesian basis, zenith is z=(cos φ,0,sin φ) and star is s=(cos δ cos H,−cos δ sin H,sin δ). Their dot product is sin h. The result is independent of how the drawing is oriented.'],
+['Mapping','This is a change of reference frame, not a change in the star itself. The conversion maps observer latitude + sidereal time + RA/Dec to local Alt/Az coordinates.'],
+['Everyday language','RA/Dec is like an address on a sky map. Alt/Az is the instruction “face this compass bearing, then look this high.” Local sidereal time tells how the map is rotated relative to you.']];
+views.forEach(([name],i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>{all('#tabs button').forEach((v,j)=>v.classList.toggle('active',j===i));$('viewText').textContent=views[i][1]};$('tabs').append(b)});$('tabs').firstElementChild.click();$('reveal').onclick=()=>$('revealText').classList.toggle('hidden');
+const quiz=[
+{q:'A star has fixed RA and Dec. You advance local sidereal time by 3 hours, holding latitude fixed. Which quantity changes?',a:['The star’s catalog RA','The star’s hour angle','The star’s catalog declination'],correct:1,why:'H = LST − RA, so hour angle increases by 3h; RA and Dec remain fixed.'},
+{q:'Local sidereal time is 9h and the star’s RA is 6h. What is its hour angle?',a:['3h west of the meridian','3h east of the meridian','15h west of the meridian'],correct:0,why:'H = 9h − 6h = +3h, so the star is west of the upper meridian.'},
+{q:'At latitude 40° N, a star at Dec +20° is on the upper meridian. Its altitude is:',a:['20°','50°','70°'],correct:2,why:'Upper-meridian altitude = 90° − |40° − 20°| = 70°.'},
+{q:'A star is at the eastern horizon. Which Alt/Az pair is appropriate?',a:['h = 0°, A = 90°','h = 90°, A = 0°','h = 0°, A = 270°'],correct:0,why:'Altitude is zero on the horizon; east is azimuth 90°.'},
+{q:'Which geometric quantity equals sin(altitude) for unit vectors pointing toward the zenith and star?',a:['Their cross-product magnitude','Their dot product','Their difference in right ascension'],correct:1,why:'The angle between star and zenith is 90° − h; cos(90° − h) = sin h.'},
+{q:'For an observer on the equator and a star on the celestial equator, at H = +6h, the altitude is:',a:['90°','45°','0°'],correct:2,why:'H = +90°, and sin h = cos 90° = 0; the star is on the western horizon.'}
+];
+quiz.forEach((q,i)=>{let d=document.createElement('div');d.className='q';let title=document.createElement('strong');title.textContent=(i+1)+'. '+q.q;d.append(title);q.a.forEach((a,j)=>{let lab=document.createElement('label');let input=document.createElement('input');input.type='radio';input.name='q'+i;input.value=j;lab.append(input,document.createTextNode(a));d.append(lab)});$('quiz').append(d)});
+function weightedScore(arr){if(!arr?.length)return null;let a=arr.slice(-4),den=a.reduce((n,_,i)=>n+i+1,0);return Math.round(a.reduce((n,v,i)=>n+(+v.score||0)*(i+1),0)/den)}
+function stats(){let s=weightedScore(data.a03.attempts);$('sideScore').textContent=s===null?'Not assessed':s+'%';$('sideMeter').style.width=(s||0)+'%';$('summary').innerHTML='<strong>A03:</strong> '+(s===null?'Not yet assessed':s+'% demonstrated competence')+'; '+data.a03.attempts.length+' recorded evaluation(s).<br><strong>Previous-chunk reviews:</strong> '+data.a03.reviewAttempts.length+' recorded retrieval(s).<br><strong>Review target for this visit:</strong> '+(data.a03.reviewTarget||'not selected')+'.'}
+$('grade').onclick=()=>{let ans=quiz.map((q,i)=>document.querySelector('input[name="q'+i+'"]:checked'));if(ans.some(x=>!x)){$('feedback').innerHTML='<div class="note">Answer all six questions before recording your result.</div>';return}let correct=ans.map((v,i)=>+v.value===quiz[i].correct);let score=Math.round(correct.filter(Boolean).length/quiz.length*100);data.a03.attempts.push({time:new Date().toISOString(),score,skills:{time:correct[0],hourAngle:correct[1],meridian:correct[2],altaz:correct[3],derivation:correct[4],transfer:correct[5]}});save();stats();$('feedback').innerHTML='<div class="note"><strong>'+score+'% recorded.</strong>'+quiz.map((q,i)=>'<p>'+(correct[i]?'✓':'Review:')+' '+q.why+'</p>').join('')+'</div>'};
+function lastTime(mod){let ts=[...(mod.attempts||[]),...(mod.externalReviews||[])].map(r=>Date.parse(r.time)).filter(Number.isFinite);return ts.length?Math.max(...ts):0}
+function selectReview(){if(data.a03.reviewTarget==='a01'||data.a03.reviewTarget==='a02')return data.a03.reviewTarget;let keys=['a01','a02'];let now=Date.now();let prior=data.a03.reviewAttempts||[];let ranking=keys.map(k=>{let mod=data[k]||{},s=weightedScore(mod.attempts),last=lastTime(mod),days=last?Math.max(0,(now-last)/86400000):30;let recent=prior.filter(v=>v.module===k).length;let priority=(s===null?60:100-s)+Math.min(30,days*3)+8/(1+recent);return {k,priority}});ranking.sort((a,b)=>b.priority-a.priority);data.a03.reviewTarget=ranking[0].k;save();return data.a03.reviewTarget}
+const target=selectReview();let previous=(data.a03.reviewAttempts||[]).filter(x=>x.module===target).length;
+const tests={
+a01:[{label:'A01 — Celestial Sphere',schema:'Reconstruct: geographic latitude → local horizon orientation → altitude of the celestial pole.',question:'At latitude 55° N, what is the altitude of the north celestial pole?',opts:['35°','55°','90°'],answer:1,why:'The north celestial pole is elevated above the northern horizon by the observer’s northern latitude.'},{label:'A01 — Celestial Sphere',schema:'Recall what the celestial sphere does and does not represent.',question:'Which statement describes the celestial sphere correctly?',opts:['A solid shell at a single distance','An imaginary sphere recording directions in the sky','Earth’s atmosphere'],answer:1,why:'Celestial-sphere positions are directions, not physical equal distances.'}],
+a02:[{label:'A02 — Earth’s Rotation',schema:'Reconstruct: eastward Earth rotation → westward apparent star motion → angular rate.',question:'After 6 sidereal hours, how much has Earth rotated relative to distant stars?',opts:['45°','90°','180°'],answer:1,why:'Six of 24 sidereal hours is one quarter of a full 360° turn, hence 90°.'},{label:'A02 — Earth’s Rotation',schema:'Recall what remains fixed when the sky seems to rotate.',question:'Which mechanism causes the dominant apparent daily motion of the stars?',opts:['Earth’s rotation','Stars circling Earth each day','Earth’s revolution around the Sun alone'],answer:0,why:'Earth’s axial rotation makes the distant star field appear to circle in the opposite direction.'}]};
+const selected=tests[target][previous%2];$('reviewTitle').textContent=selected.label;$('reviewWhy').textContent='Selected '+target.toUpperCase()+' based on weaker/older competence and spaced review. '+selected.schema;
+let holder=$('reviewQuestion');let lead=document.createElement('strong');lead.textContent=selected.question;holder.append(lead);selected.opts.forEach((v,i)=>{let l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name='prior';r.value=i;l.append(r,document.createTextNode(v));holder.append(l)});
+$('reviewGrade').onclick=()=>{let a=document.querySelector('input[name="prior"]:checked');if(!a){$('reviewFeedback').textContent='Choose an answer first.';return}let correct=+a.value===selected.answer,score=correct?100:0,time=new Date().toISOString();data.a03.reviewAttempts.push({module:target,score,time,kind:'schema-and-application'});data[target].externalReviews ||= [];data[target].externalReviews.push({source:'A03',score,time});save();stats();$('reviewFeedback').innerHTML='<div class="note">'+(correct?'Correct. ':'Not yet. ')+selected.why+' This retrieval is stored against '+target.toUpperCase()+' as well as A03.</div>'};
+$('redo').onclick=()=>go(0);stats();go(0);
+})();
+</script></body></html>
