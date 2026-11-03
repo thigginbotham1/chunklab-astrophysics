@@ -125,7 +125,54 @@ These are simply the two equatorial components from hour angle, followed by the 
 </div>
 <div class="panel" style="margin-top:14px"><strong>Multiply matching vector components</strong><div class="formula">sin h = cos φ cos δ cos H + 0 + sin φ sin δ</div>
 <div class="note"><strong>Result:</strong><div class="formula">sin h = sin φ sin δ + cos φ cos δ cos H</div>
-Then h = arcsin(the right-hand side). This is the altitude equation for a spherical Earth with an ideal geometric horizon; apparent refraction, parallax and horizon obstructions are omitted.</div></div>
+Then h = arcsin(the right-hand side). This is the altitude equation for a spherical Earth with an ideal geometric horizon; apparent refraction, parallax and horizon obstructions are omitted.</div>
+<details class="deep-dive"><summary>Optional explanation: Why does multiplying the unit vectors give the altitude?</summary>
+<div class="deep-body">
+<p><strong>First, a correction to the question:</strong> multiplying corresponding components and adding them gives <strong>sin h</strong>, not arcsin(h). We then apply <strong>arcsin</strong> to recover the altitude angle <strong>h</strong>.</p>
+<div class="diagram-example"><strong>Step 1 — See the angle between the vectors</strong>
+<svg viewBox="0 0 390 275" role="img" aria-label="Observer's local horizon and zenith: unit zenith vector and star vector separated by zenith distance 90 degrees minus altitude">
+<line x1="26" y1="225" x2="365" y2="225" stroke="#86a8bd" stroke-width="2"/>
+<line x1="92" y1="247" x2="92" y2="20" stroke="#8ce5cb" stroke-width="3"/>
+<line x1="92" y1="225" x2="302" y2="120" stroke="#f4d392" stroke-width="4"/>
+<circle cx="92" cy="225" r="5" fill="#fff"/>
+<path d="M151 225 A59 59 0 0 0 145 199" fill="none" stroke="#f4d392" stroke-width="3"/>
+<text x="154" y="211" fill="#f4d392" font-size="16">h</text>
+<path d="M92 164 A61 61 0 0 1 147 198" fill="none" stroke="#8ce5cb" stroke-width="3"/>
+<text x="145" y="164" fill="#8ce5cb" font-size="15">90° − h</text>
+<text x="104" y="20" class="svgtxt">zenith z (length 1)</text>
+<text x="305" y="112" fill="#f4d392" font-size="14">star s (length 1)</text>
+<text x="365" y="243" class="svgsmall" text-anchor="end">local horizon</text>
+<text x="81" y="242" class="svgsmall" text-anchor="end">O</text>
+</svg>
+<p class="aside">Altitude h is measured up from the horizon. The zenith vector points 90° above the horizon, so the angle <em>between</em> zenith and star is 90° − h. The drawing shows a star above the horizon; the relationship also works for negative altitudes.</p></div>
+<p><strong>Step 2 — Understand what a dot product measures.</strong> For any two vectors, the dot product equals the product of their lengths times the cosine of the angle between them:</p>
+<div class="formula">z · s = |z| |s| cos θ</div>
+<p>Both direction vectors are unit length, so |z| = |s| = 1. Therefore:</p>
+<div class="formula">z · s = cos θ = cos(90° − h) = sin h</div>
+<p>Geometrically, the dot product measures how much the star direction aligns with the zenith direction. When the star is overhead, the alignment is +1; on the horizon it is 0; below the horizon it is negative.</p>
+<div class="diagram-example"><strong>Step 3 — Multiply matching components to compute that alignment</strong>
+<svg viewBox="0 0 390 205" role="img" aria-label="Component-by-component dot product: x components contribute cos phi cos delta cos H, y component contributes zero, z components contribute sin phi sin delta">
+<rect x="8" y="13" width="374" height="180" rx="10" fill="#0d2b40" stroke="#416b7c"/>
+<g font-family="Segoe UI, sans-serif" font-size="14">
+<text x="21" y="41" fill="#a7efd7">Zenith z</text><text x="138" y="41" fill="#cfe2ec">(cos φ,</text><text x="238" y="41" fill="#cfe2ec">0,</text><text x="279" y="41" fill="#cfe2ec">sin φ)</text>
+<text x="21" y="79" fill="#f4d392">Star s</text><text x="138" y="79" fill="#cfe2ec">(cos δ cos H,</text><text x="238" y="106" fill="#cfe2ec">−cos δ sin H,</text><text x="279" y="79" fill="#cfe2ec">sin δ)</text>
+<path d="M20 122H368" stroke="#426a7f"/>
+<text x="23" y="147" fill="#8ce5cb">x × x</text><text x="142" y="147" fill="#cfe2ec">cos φ cos δ cos H</text>
+<text x="23" y="170" fill="#8ce5cb">y × y</text><text x="142" y="170" fill="#cfe2ec">0 × (−cos δ sin H) = 0</text>
+</g></svg>
+<p class="aside">Read the three coordinate pairs separately: x with x, y with y, and z with z. The star’s east–west component does not contribute because the observer's zenith vector has y = 0.</p></div>
+<div class="formula">z · s = (cos φ)(cos δ cos H) + (0)(−cos δ sin H) + (sin φ)(sin δ)</div>
+<div class="formula">= cos φ cos δ cos H + sin φ sin δ</div>
+<p><strong>Step 4 — Solve for the altitude.</strong> Steps 1–2 established that this dot product equals sin h. Equating the two expressions gives:</p>
+<div class="formula">sin h = sin φ sin δ + cos φ cos δ cos H</div>
+<div class="formula">h = arcsin(sin φ sin δ + cos φ cos δ cos H)</div>
+<p>The inverse sine (arcsin) returns the angle whose sine matches the calculated value. Since altitude is defined between −90° and +90°, this inverse returns the appropriate altitude.</p>
+<div class="note"><strong>Three checks:</strong>
+<ul><li><strong>Zenith:</strong> z and s point together → dot product +1 → arcsin(1) = +90°.</li>
+<li><strong>Horizon:</strong> their directions are perpendicular → dot product 0 → arcsin(0) = 0°.</li>
+<li><strong>Nadir:</strong> the star points opposite the zenith → dot product −1 → arcsin(−1) = −90°.</li></ul></div>
+<p class="aside">This assumes a geometric horizon, with angles evaluated consistently in degrees or radians. The diagram shows the conceptual angles; the coordinate equation supplies the exact result.</p>
+</div></details></div>
 <h3>Test the structure in special cases</h3><div class="grid2"><div class="panel"><strong>Star on the meridian: H = 0°</strong><p>cos H = 1, so sin h = cos(φ − δ). Thus, upper-meridian altitude is:</p><div class="formula">h = 90° − |φ − δ|</div><p>for the usual declination and latitude range.</p></div><div class="panel"><strong>Observer on equator, star on equator</strong><p>φ = 0°, δ = 0°. The equation becomes sin h = cos H. The star is overhead at H = 0 and on the horizon at H = ±90°.</p></div></div>
 <div class="buttons"><button class="action back">← Coordinates</button><button class="primary next">Use different perspectives →</button></div></section>
 
