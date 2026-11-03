@@ -3,7 +3,7 @@
 <title>Astrophysics ChunkLab · A03 — Celestial Coordinates</title>
 <style>
 :root{font-family:Segoe UI,system-ui,sans-serif;background:#0b1422;color:#ecf4fa}*{box-sizing:border-box}body{margin:0}header{padding:18px 4vw;background:#12263a;border-bottom:1px solid #39576e;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:#88e3ce}h1{font-size:23px;margin:4px 0}h2{font-size:25px;margin:7px 0 13px}h3{font-size:18px}p,li{line-height:1.6;color:#c6d8e7}.tag{color:#87e6c9;font-size:12px;letter-spacing:.07em;font-weight:750}.layout{max-width:1400px;margin:auto;display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;padding:20px}aside,main{border:1px solid #3a5971;border-radius:13px;background:#14283d;padding:19px}aside{align-self:start;position:sticky;top:12px}nav button{width:100%;border:0;border-radius:8px;background:transparent;color:#d8e5ed;text-align:left;padding:11px 8px;cursor:pointer;margin:2px 0}nav button.active{background:#295769}button{font:inherit;cursor:pointer}button.action{background:#224c5e;border:1px solid #5b8d9a;color:#fff;padding:10px 14px;border-radius:8px}button.primary{background:#82e2c5;color:#09252d;border:0;border-radius:8px;padding:10px 14px;font-weight:750}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #ffce75;outline-offset:2px}.step{display:none}.step.active{display:block}.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,1fr);gap:16px}.viz,.panel{background:#0b2034;border:1px solid #42647d;border-radius:12px;padding:14px}.viz svg{width:100%;height:auto;display:block}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.controls label{display:block;font-size:14px;color:#d3e5f0}.controls input{width:100%;accent-color:#81e3c5}.controls output{color:#8eefd4;font-weight:700}input[type=range]{cursor:pointer}.note{background:#214053;border-left:4px solid #8ae3cb;border-radius:8px;padding:13px;margin:13px 0;line-height:1.55}.small{font-size:13px;color:#adbfce}.formula{font-family:Cambria Math,Georgia,serif;font-size:21px;color:#f1ddb0;line-height:1.8;overflow-wrap:anywhere}.answer{color:#a8efd6;font-weight:750}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px;border-bottom:1px solid #385269}th{color:#a2e6d7}.buttons{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}.q{background:#1d384d;border:1px solid #48667e;border-radius:10px;padding:13px;margin:12px 0}.q label{display:block;margin:9px 0;cursor:pointer}.q input{margin-right:7px}textarea{width:100%;background:#112e44;border:1px solid #5c8397;border-radius:8px;color:#fff;padding:11px;font:inherit;min-height:80px}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{padding:9px 12px;border:1px solid #577889;border-radius:8px;background:#1b3a4f;color:#fff}.tabs button.active{background:#28796d}.meter{height:8px;background:#385168;border-radius:8px;overflow:hidden}.meter div{height:100%;background:#8ce5c9;width:0}.out{font-weight:750;color:#9ef4d7}.hint{color:#f2d79f}.hidden{display:none}.axis{fill:#d0e7f0;font:13px Segoe UI,sans-serif}.minor{fill:#9eb6c9;font:11px Segoe UI,sans-serif}@media(max-width:880px){.layout,.two,.grid2,.controls{grid-template-columns:1fr}aside{position:static}}
-</style></head><body>
+.deep-dive{margin-top:16px;border:1px solid #53798c;border-radius:10px;background:#102b40;overflow:hidden}.deep-dive summary{cursor:pointer;padding:13px 15px;color:#a6f1d8;font-weight:750;line-height:1.5}.deep-dive summary:hover,.deep-dive summary:focus-visible{background:#1d4254;outline-offset:-3px}.deep-body{padding:4px 15px 16px;border-top:1px solid #426479}.deep-body .diagram-example{background:#0b2034;border:1px solid #42647d;border-radius:9px;padding:10px;margin:12px 0}.deep-body svg{width:100%;height:auto;display:block}.deep-body .formula{font-size:19px}.deep-body ol{padding-left:22px}.deep-body li{margin:10px 0}.deep-body .aside{font-size:13px;color:#c5dbe6}.deep-body .svgtxt{fill:#d1e7f2;font:13px Segoe UI,sans-serif}.deep-body .svgsmall{fill:#a8c2d4;font:11px Segoe UI,sans-serif}</style></head><body>
 <header><div><div class="tag">ASTROPHYSICS CHUNKLAB · OFFLINE COURSE · REVIEW VERSION</div><h1>A03 — Celestial Coordinate Systems</h1></div><div><a href="index.html">Course home</a> · <a href="A01.html">A01</a> · <a href="A02.html">A02</a></div></header>
 <div class="layout"><aside><div class="tag">A03 SECTIONS</div><nav id="nav"></nav><hr style="border:0;border-top:1px solid #36566e"><p>A03 demonstrated competence</p><strong id="sideScore">Not assessed</strong><div class="meter" style="margin:12px 0"><div id="sideMeter"></div></div><p class="small">Works offline. Uses the same local progress record as A01 and A02.</p></aside>
 <main>
@@ -66,6 +66,60 @@
 <div class="panel"><h3>Build two unit vectors</h3><p>Choose +x toward the observer’s upper meridian on the celestial equator, +y eastward, and +z toward the north celestial pole.</p>
 <div class="formula">z = (cos φ, 0, sin φ)</div><div class="formula">s = (cos δ cos H, −cos δ sin H, sin δ)</div>
 <p>The observer’s zenith has no east–west component. The star’s horizontal projection has length cos δ; hour angle H divides it into x and y components. Its vertical component is sin δ.</p>
+<details class="deep-dive"><summary>Optional explanation: Where do the three components of the star vector come from?</summary>
+<div class="deep-body">
+<p><strong>Start with a unit vector.</strong> Imagine a star direction represented by an arrow of length 1 from the origin. We want its three coordinates in an equatorial Cartesian system: +x toward the upper meridian on the celestial equator, +y toward east, and +z toward the north celestial pole.</p>
+<div class="diagram-example"><strong>Step 1 — Declination divides the unit vector</strong>
+<svg viewBox="0 0 350 224" role="img" aria-label="Right triangle: unit star vector length 1, angle declination delta, vertical component sin delta, equatorial projection cos delta">
+<line x1="42" y1="177" x2="321" y2="177" stroke="#8daec2" stroke-width="2"/>
+<line x1="66" y1="198" x2="66" y2="20" stroke="#8daec2" stroke-width="2"/>
+<path d="M66 177 L266 177 L266 66 Z" fill="#6cbda8" fill-opacity=".08" stroke="#86acbf" stroke-width="1.5"/>
+<path d="M66 177 L266 66" stroke="#f4d392" stroke-width="4"/>
+<path d="M66 177 L266 177" stroke="#8ce5cb" stroke-width="4"/>
+<path d="M266 177 L266 66" stroke="#f1b87a" stroke-width="4"/>
+<path d="M251 177 L251 162 L266 162" fill="none" stroke="#accbda" stroke-width="1.5"/>
+<path d="M105 177 A39 39 0 0 0 100 158" fill="none" stroke="#f4d392" stroke-width="2"/>
+<text x="108" y="164" fill="#f4d392" font-size="16">δ</text>
+<text x="148" y="115" fill="#f4d392" font-size="15">1</text>
+<text x="140" y="195" fill="#8ce5cb" font-size="13">cos δ</text>
+<text x="274" y="126" fill="#f1b87a" font-size="13">sin δ</text>
+<text x="73" y="17" class="svgtxt">north (+z)</text>
+<text x="320" y="212" class="svgsmall" text-anchor="end">Equatorial plane (star-projection direction)</text>
+</svg><p class="aside">This side view is in the plane containing the star and the north celestial pole. It illustrates positive declination; negative declination makes the vertical component negative.</p></div>
+<p>Declination <strong>δ</strong> is the angle above the celestial equator. Since the vector has length 1, right-triangle trigonometry gives:</p>
+<div class="formula">vertical = 1 · sin δ = sin δ</div>
+<div class="formula">equatorial projection = 1 · cos δ = cos δ</div>
+<p>So the z-component is already known: <strong>s<sub>z</sub> = sin δ</strong>. The remaining two coordinates lie in the equatorial plane, and their combined length is <strong>cos δ</strong>.</p>
+<div class="diagram-example"><strong>Step 2 — Hour angle divides the equatorial projection</strong>
+<svg viewBox="0 0 350 238" role="img" aria-label="Top view of equatorial plane showing meridian x, east y, positive westward hour angle H, x component cos delta cos H and westward y component minus cos delta sin H">
+<line x1="37" y1="103" x2="328" y2="103" stroke="#8daec2" stroke-width="2"/>
+<line x1="94" y1="15" x2="94" y2="225" stroke="#8daec2" stroke-width="2"/>
+<path d="M94 103 L269 182 L269 103 Z" fill="#7cc5b4" fill-opacity=".07" stroke="#7ca3b9" stroke-width="1.5"/>
+<line x1="94" y1="103" x2="269" y2="182" stroke="#f4d392" stroke-width="4"/>
+<line x1="94" y1="103" x2="269" y2="103" stroke="#8ce5cb" stroke-width="4"/>
+<line x1="269" y1="103" x2="269" y2="182" stroke="#f1b87a" stroke-width="4"/>
+<path d="M139 103 A45 45 0 0 1 135 122" fill="none" stroke="#f4d392" stroke-width="2.5"/>
+<text x="146" y="130" fill="#f4d392" font-size="16">H</text>
+<text x="164" y="91" fill="#8ce5cb" font-size="12">cos δ cos H</text>
+<text x="278" y="146" fill="#f1b87a" font-size="12">−cos δ sin H</text>
+<text x="175" y="173" fill="#f4d392" font-size="12">length cos δ</text>
+<text x="327" y="91" class="svgsmall" text-anchor="end">+x meridian</text>
+<text x="103" y="21" class="svgsmall">+y east</text>
+<text x="103" y="222" class="svgsmall">−y west</text>
+</svg><p class="aside">Looking down on the equatorial plane, the star’s projection points west of the meridian for positive H. The diagram shows 0° &lt; H &lt; 90°; the same signed formulas work in all quadrants.</p></div>
+<p><strong>H</strong> is measured westward from the local meridian. In this horizontal triangle the hypotenuse has length <strong>cos δ</strong>, not 1. Its components are:</p>
+<div class="formula">s<sub>x</sub> = (cos δ) cos H</div>
+<div class="formula">s<sub>y</sub> = −(cos δ) sin H</div>
+<p>The minus sign is essential: +y points <em>east</em> while a positive hour angle points <em>west</em>.</p>
+<div class="note"><strong>Step 3 — Assemble the three components</strong>
+<div class="formula">s = (cos δ cos H, −cos δ sin H, sin δ)</div>
+These are simply the two equatorial components from hour angle, followed by the north–south component from declination.</div>
+<p><strong>Check the result:</strong> a unit vector should have length 1. Squaring and adding its components:</p>
+<div class="formula">|s|² = cos² δ cos² H + cos² δ sin² H + sin² δ</div>
+<div class="formula">= cos² δ(cos² H + sin² H) + sin² δ</div>
+<div class="formula">= cos² δ + sin² δ = 1</div>
+<p>This check confirms that the formula has the correct length for every δ and H, although direction still depends on the chosen axis and sign conventions.</p>
+</div></details>
 <p>The angular separation between the zenith and star is 90° − altitude h. Therefore, for unit vectors:</p>
 <div class="formula">z · s = cos(90° − h) = sin h</div></div>
 </div>
