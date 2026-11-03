@@ -32,21 +32,43 @@
 <div class="buttons"><button class="action back">← Experiment</button><button class="primary next">Connect geometry →</button></div></section>
 
 <section class="step"><div class="tag">3 · GEOMETRIC CONSTRUCTION</div><h2>Derive the altitude equation</h2><p>Rather than memorize a formula, choose a coordinate frame centered on the observer with its z-axis pointing to the north celestial pole, x-axis on the celestial equator toward the upper meridian, and y-axis toward the eastern equatorial direction.</p>
-<div class="two"><div class="viz"><svg viewBox="0 0 560 330" role="img" aria-label="Geometric vector construction showing north pole, equatorial meridian, zenith and star vectors">
-<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#a8efce" stroke-width="1.5"/></marker></defs>
-<ellipse cx="270" cy="205" rx="167" ry="69" fill="none" stroke="#5786a4" stroke-width="2"/>
-<line x1="270" y1="260" x2="270" y2="28" stroke="#c4d8e8" stroke-dasharray="6 5" stroke-width="2"/>
-<line x1="270" y1="205" x2="458" y2="205" stroke="#7d9cb8" stroke-width="2"/>
-<line x1="270" y1="205" x2="118" y2="271" stroke="#7d9cb8" stroke-width="2"/>
-<line x1="270" y1="205" x2="385" y2="60" stroke="#89e5c4" stroke-width="3" marker-end="url(#arrow)"/>
-<line x1="270" y1="205" x2="411" y2="118" stroke="#f2d392" stroke-width="3"/>
-<path d="M323 205 Q337 162 354 139" fill="none" stroke="#8ce5cb" stroke-width="2"/><path d="M315 204 Q329 198 345 189" fill="none" stroke="#f2d392" stroke-width="2"/>
-<circle cx="270" cy="205" r="5" fill="white"/>
-<g class="axis"><text x="278" y="25">North celestial pole (+z)</text><text x="462" y="206">Meridian equator (+x)</text><text x="67" y="287">East equator (+y)</text><text x="391" y="56" fill="#8ce5cb">Zenith vector z</text><text x="415" y="117" fill="#f4d496">Star vector s</text><text x="342" y="161" fill="#8ce5cb">latitude φ</text><text x="343" y="223" fill="#f4d496">H</text></g>
-</svg><div class="small">Conceptual vector directions (not to scale). The formula below, not the schematic angles, gives exact geometry.</div></div>
-<div class="panel"><h3>Build two unit vectors</h3><p>Define the observer's zenith direction and star direction in this equatorial frame:</p>
+<p class="note"><strong>Read the three views separately.</strong> The first two angles locate the observer’s zenith and the star’s horizontal projection. The third raises the star above the equatorial plane. All vectors begin at the same origin (Earth’s center for directions, or equivalently a translated origin).</p>
+<div class="grid2">
+<div class="viz"><strong>1. Meridian cross-section: latitude φ</strong>
+<svg viewBox="0 0 390 260" role="img" aria-label="Side view of x-z plane, showing latitude phi between celestial equator direction x and observer zenith">
+<line x1="46" y1="201" x2="354" y2="201" stroke="#8faebe" stroke-width="2"/><line x1="100" y1="236" x2="100" y2="25" stroke="#8faebe" stroke-width="2"/>
+<line x1="100" y1="201" x2="307" y2="81" stroke="#8de6c7" stroke-width="4"/><circle cx="100" cy="201" r="5" fill="#fff"/>
+<path d="M153 201 A53 53 0 0 0 146 174" fill="none" stroke="#f4d391" stroke-width="3"/>
+<text x="159" y="186" fill="#f4d391" font-size="16">φ</text><text x="313" y="78" fill="#8de6c7" font-size="14">zenith z</text>
+<text x="350" y="219" fill="#dce9f4" font-size="13" text-anchor="end">+x: equator / meridian</text><text x="112" y="25" fill="#dce9f4" font-size="13">+z: north pole</text>
+<text x="90" y="218" fill="#dce9f4" font-size="12" text-anchor="end">O</text>
+</svg><p class="small">Here φ is measured from the celestial equator toward the zenith, in the local meridian plane. The east–west component of the zenith is zero.</p></div>
+<div class="viz"><strong>2. Looking down on the equatorial plane: hour angle H</strong>
+<svg viewBox="0 0 390 260" role="img" aria-label="Top-down x-y equatorial plane showing positive hour angle H measured westward from meridian x axis to projected star direction">
+<circle cx="182" cy="132" r="106" fill="none" stroke="#476a84" stroke-width="1.5"/>
+<line x1="48" y1="132" x2="358" y2="132" stroke="#8faebe" stroke-width="2"/><line x1="182" y1="20" x2="182" y2="244" stroke="#8faebe" stroke-width="2"/>
+<line x1="182" y1="132" x2="271" y2="194" stroke="#f4d391" stroke-width="4"/><circle cx="182" cy="132" r="5" fill="#fff"/>
+<path d="M228 132 A46 46 0 0 1 219 159" fill="none" stroke="#f4d391" stroke-width="3"/>
+<text x="234" y="161" fill="#f4d391" font-size="16">H</text><text x="285" y="202" fill="#f4d391" font-size="13">star projection</text>
+<text x="356" y="122" fill="#dce9f4" font-size="13" text-anchor="end">+x: meridian</text>
+<text x="192" y="23" fill="#dce9f4" font-size="13">+y: east</text>
+<text x="192" y="244" fill="#dce9f4" font-size="13">−y: west</text>
+</svg><p class="small">The star’s projection onto the equatorial plane is shown in yellow. H is measured <em>westward in that plane</em>, not directly toward the elevated star. Positive H points toward −y.</p></div>
+<div class="viz"><strong>3. Star’s vertical plane: declination δ</strong>
+<svg viewBox="0 0 390 260" role="img" aria-label="Side view in plane spanned by star projection and north pole, showing declination delta between projection and star">
+<line x1="43" y1="202" x2="354" y2="202" stroke="#8faebe" stroke-width="2"/><line x1="96" y1="236" x2="96" y2="25" stroke="#8faebe" stroke-width="2"/>
+<line x1="96" y1="202" x2="301" y2="96" stroke="#f4d391" stroke-width="4"/><circle cx="96" cy="202" r="5" fill="#fff"/>
+<path d="M148 202 A52 52 0 0 0 142 178" fill="none" stroke="#f4d391" stroke-width="3"/>
+<text x="155" y="185" fill="#f4d391" font-size="16">δ</text><text x="308" y="90" fill="#f4d391" font-size="14">star s</text>
+<text x="349" y="220" fill="#dce9f4" font-size="12" text-anchor="end">equatorial star projection</text>
+<text x="108" y="25" fill="#dce9f4" font-size="13">+z: north pole</text>
+</svg><p class="small">δ measures above or below the equatorial plane, in the vertical plane containing the star and its equatorial projection. This plane generally differs from the observer’s meridian plane.</p></div>
+<div class="panel"><h3>Build two unit vectors</h3><p>Choose +x toward the observer’s upper meridian on the celestial equator, +y eastward, and +z toward the north celestial pole.</p>
 <div class="formula">z = (cos φ, 0, sin φ)</div><div class="formula">s = (cos δ cos H, −cos δ sin H, sin δ)</div>
-<p>Why the minus sign? Hour angle increases westward, but our y-axis points eastward.</p><p>The angle between zenith and star is the zenith distance, 90° − h. The dot product of two unit vectors is therefore:</p><div class="formula">z · s = cos(90° − h) = sin h</div></div></div>
+<p>The observer’s zenith has no east–west component. The star’s horizontal projection has length cos δ; hour angle H divides it into x and y components. Its vertical component is sin δ.</p>
+<p>The angular separation between the zenith and star is 90° − altitude h. Therefore, for unit vectors:</p>
+<div class="formula">z · s = cos(90° − h) = sin h</div></div>
+</div>
 <div class="panel" style="margin-top:14px"><strong>Multiply matching vector components</strong><div class="formula">sin h = cos φ cos δ cos H + 0 + sin φ sin δ</div>
 <div class="note"><strong>Result:</strong><div class="formula">sin h = sin φ sin δ + cos φ cos δ cos H</div>
 Then h = arcsin(the right-hand side). This is the altitude equation for a spherical Earth with an ideal geometric horizon; apparent refraction, parallax and horizon obstructions are omitted.</div></div>
