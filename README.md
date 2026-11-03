@@ -5,6 +5,7 @@ Offline, browser-based interactive astrophysics lessons, organized conceptually 
 ## Initial course package
 - **A01** — Celestial Sphere
 - **A02** — Earth's Rotation and Diurnal Motion
+- **A03** — Celestial Coordinate Systems (interactive horizontal/equatorial coordinates, altitude derivation, one adaptive prior-module review)
 - `index.html` — course launcher
 - `Launch_Astrophysics_ChunkLab.bat` — Windows launch helper
 
