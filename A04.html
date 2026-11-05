@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astrophysics ChunkLab · A04 — Star Visibility</title>
+<style>
+:root{font-family:Segoe UI,system-ui,sans-serif;background:#0b1422;color:#ecf4fa}*{box-sizing:border-box}body{margin:0}
+header{padding:18px 4vw;background:#12263a;border-bottom:1px solid #39576e;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+a{color:#88e3ce}h1{font-size:23px;margin:4px 0}h2{font-size:25px;margin:7px 0 13px}h3{font-size:18px}
+p,li{line-height:1.6;color:#c6d8e7}.tag{color:#87e6c9;font-size:12px;letter-spacing:.07em;font-weight:750}
+.layout{max-width:1400px;margin:auto;display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;padding:20px}
+aside,main{border:1px solid #3a5971;border-radius:13px;background:#14283d;padding:19px}
+aside{align-self:start;position:sticky;top:12px}nav button{width:100%;border:0;border-radius:8px;background:transparent;color:#d8e5ed;text-align:left;padding:11px 8px;cursor:pointer;margin:2px 0}nav button.active{background:#295769}
+button{font:inherit;cursor:pointer}button.action{background:#224c5e;border:1px solid #5b8d9a;color:#fff;padding:10px 14px;border-radius:8px}button.primary{background:#82e2c5;color:#09252d;border:0;border-radius:8px;padding:10px 14px;font-weight:750}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #ffce75;outline-offset:2px}.step{display:none}.step.active{display:block}
+.two{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(270px,1fr);gap:16px}.viz,.panel{background:#0b2034;border:1px solid #42647d;border-radius:12px;padding:14px}
+.viz svg{display:block;width:100%;height:auto}.controls{display:grid;grid-template-columns:1fr 1fr;gap:14px}.controls label{color:#d3e5f0;font-size:14px}.controls input{width:100%;accent-color:#81e3c5}
+output,.answer{color:#8eefd4;font-weight:700}.note{background:#214053;border-left:4px solid #8ae3cb;border-radius:8px;padding:13px;margin:13px 0;line-height:1.55}.small{font-size:13px;color:#adbfce}
+.formula{font-family:Cambria Math,Georgia,serif;font-size:21px;color:#f1ddb0;line-height:1.8}.buttons{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
+.q{background:#1d384d;border:1px solid #48667e;border-radius:10px;padding:13px;margin:12px 0}.q label{display:block;margin:10px 0;cursor:pointer}.q input{margin-right:7px}
+textarea{width:100%;min-height:82px;background:#112e44;border:1px solid #5c8397;border-radius:8px;color:#fff;padding:11px;font:inherit}
+.meter{height:8px;background:#385168;border-radius:8px;overflow:hidden}.meter div{height:100%;background:#8ce5c9;width:0}
+details{background:#102b40;border:1px solid #53798c;border-radius:10px;margin:15px 0}summary{cursor:pointer;padding:12px 15px;color:#a6f1d8;font-weight:bold}details>div{padding:0 16px 14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{background:#1b3a4f;color:#fff;border:1px solid #577889;border-radius:8px;padding:10px}.tabs button.active{background:#28796d}
+@media(max-width:880px){.layout,.two,.controls{grid-template-columns:1fr}aside{position:static}}
+</style></head><body>
+<header><div><div class="tag">ASTROPHYSICS CHUNKLAB · OFFLINE · REVIEW VERSION</div><h1>A04 — Star Visibility: Rising, Setting & Circumpolar Motion</h1></div><div><a href="index.html">Course home</a> · <a href="A03.html">A03</a></div></header>
+<div class="layout"><aside><div class="tag">A04 SECTIONS</div><nav id="nav"></nav><hr style="border:0;border-top:1px solid #36566e"><p>A04 demonstrated competence</p><strong id="sideScore">Not assessed</strong><div class="meter" style="margin:12px 0"><div id="sideMeter"></div></div><p class="small">Offline, with progress saved to the existing local course record.</p></aside>
+<main>
+<section class="step active"><div class="tag">1 · EXPERIENCE FIRST</div><h2>Does every star rise and set?</h2><p>At different terrestrial latitudes, the same star can rise and set, remain above the horizon all day, or never rise. Explore before naming the three cases. This model uses a fixed star declination, ignores refraction and obstacles, and measures time in <strong>sidereal hours</strong>.</p>
+<div class="controls">
+<label>Observer latitude φ: <output id="latOut"></output><input id="lat" type="range" min="-80" max="80" step="5" value="40"></label>
+<label>Star declination δ: <output id="decOut"></output><input id="dec" type="range" min="-85" max="85" step="5" value="30"></label>
+<label>Hour angle H: <output id="hourOut"></output><input id="hour" type="range" min="-180" max="180" step="5" value="-90"></label>
+<label>Experiment presets: <select id="preset" style="display:block;width:100%;padding:10px;background:#132d43;color:#fff;border:1px solid #5b8d9a;border-radius:8px"><option value="custom">Custom</option><option value="rise">Rising and setting</option><option value="always">Always above</option><option value="never">Never above</option><option value="equator">Observer at equator</option></select></label>
+</div>
+<div class="two" style="margin-top:15px"><div class="viz"><strong>Computed altitude over one sidereal rotation</strong>
+<svg id="graph" viewBox="0 0 650 395" role="img" aria-label="Interactive altitude-versus-hour-angle plot; the curve intersects the horizon at rising and setting"></svg>
+<p class="small">Horizontal: hour angle from −12 h (east of meridian) to +12 h (west); vertical: altitude from −90° to +90°. The gold dot marks the chosen hour angle; turquoise indicates the part of the track above the horizon.</p></div>
+<div class="panel"><h3>What the observer sees</h3><div id="reading" class="note" aria-live="polite"></div><button id="advance" class="action">Advance 3 sidereal hours</button> <button id="reset" class="action">Reset</button><p class="small">The plotted curve is altitude, not a physical trajectory through space; Earth rotates underneath a nearly fixed stellar direction.</p></div></div>
+<p><strong>Predict:</strong> Can you find a star that never goes below the horizon? What changes when you move the observer to the opposite hemisphere?</p><textarea data-note="prediction" aria-label="Prediction before explanation"></textarea>
+<div class="buttons"><span></span><button class="primary next">Discover the three cases →</button></div></section>
+
+<section class="step"><div class="tag">2 · NAME AND EXPLAIN</div><h2>Three observational categories</h2>
+<div class="panel"><h3>Rise and set</h3><p>The star crosses the geometric horizon twice per sidereal rotation. <strong>Rising</strong> occurs east of the meridian (negative H) and <strong>setting</strong> west of it (positive H). Its visible duration depends on latitude and declination.</p></div>
+<div class="panel" style="margin-top:12px"><h3>Circumpolar (always above)</h3><p>The star remains strictly above the horizon throughout a rotation. It circles the visible celestial pole without setting. A star can be circumpolar at one latitude but rise and set at another.</p></div>
+<div class="panel" style="margin-top:12px"><h3>Never rises</h3><p>The star remains strictly below the horizon; for that observer, Earth obstructs the line of sight throughout the rotation.</p></div>
+<div class="note"><strong>Boundary cases matter.</strong> A star may merely <em>touch</em> the horizon at a single moment. That is a tangent case, not a true crossing. At the geographic poles, nonpolar star altitudes are constant over sidereal rotation. For the Sun and Moon, apparent diameters, refraction, and changing declination require additional treatment.</div>
+<p>Explain why the term <em>circumpolar</em> depends on where you stand, even though the star's declination does not.</p><textarea data-note="classification"></textarea>
+<div class="buttons"><button class="action back">← Experiment</button><button class="primary next">Reconstruct the mathematics →</button></div></section>
+
+<section class="step"><div class="tag">3 · DERIVE, DON'T MEMORIZE</div><h2>Use A03 to predict horizon crossings</h2>
+<p>Recall the altitude equation derived with two unit vectors:</p>
+<div class="formula">sin h = sin φ sin δ + cos φ cos δ cos H</div>
+<p>The geometric horizon corresponds to h = 0°, so sin h = 0. Substitute and solve for the hour angle at a horizon crossing.</p>
+<div class="panel"><div class="formula">0 = sin φ sin δ + cos φ cos δ cos H₀</div>
+<div class="formula">cos H₀ = −tan φ tan δ</div><p>For ordinary nonpolar latitudes and star declinations away from ±90°, the right side determines the cases:</p>
+<ul><li>If −1 &lt; −tan φ tan δ &lt; 1, there are two distinct horizon crossings: H = −H₀ (rising) and H = +H₀ (setting).</li>
+<li>If −tan φ tan δ &lt; −1, the star stays strictly above the horizon; if it is greater than +1, the star stays strictly below.</li>
+<li>If the expression equals −1 or +1, the curve touches the horizon (a tangent case).</li></ul>
+<p>The crossing time measured in sidereal hours from meridian transit is <span class="formula">H₀ / 15°</span>. A full 360° rotation takes 24 sidereal hours.</p></div>
+<details><summary>Optional geometric and trigonometric explanation</summary><div>
+<p>In A03 the zenith vector was <strong>z = (cos φ, 0, sin φ)</strong>, and the unit star-direction vector was <strong>s = (cos δ cos H, −cos δ sin H, sin δ)</strong>. Their dot product is <strong>z · s = sin h</strong>.</p>
+<p>The horizon means the star direction is perpendicular to zenith, so z · s = 0. Moving the sum's first term to the other side and dividing by cos φ cos δ gives cos H₀ = −tan φ tan δ. The division assumes cos φ cos δ ≠ 0; check pole cases separately using the original altitude equation.</p>
+<p>At upper transit H = 0°, the star reaches its maximum altitude for nonpolar observer latitudes. At lower transit H = 180°, it reaches its minimum. Evaluating those extrema is a robust way to classify all cases, including the boundary.</p>
+</div></details>
+<div class="panel"><h3>A worked example: φ = 40° N, δ = +20°</h3><p>−tan 40° tan 20° ≈ −0.3054, so H₀ = arccos(−0.3054) ≈ 107.8°. The star is above the geometric horizon for approximately <strong>2 × 107.8° / 15° ≈ 14.37 sidereal hours</strong>. Rising occurs at H ≈ −107.8°, setting at H ≈ +107.8°.</p><p class="small">These are sidereal hours of rotation, not necessarily clock hours of nighttime darkness.</p></div>
+<div class="buttons"><button class="action back">← Three cases</button><button class="primary next">Connect representations →</button></div></section>
+
+<section class="step"><div class="tag">4 · MULTIPLE REPRESENTATIONS</div><h2>One star, five ways to think</h2>
+<div class="tabs" id="views"></div><div id="viewText" class="note"></div>
+<div class="panel"><h3>Test a special case without the calculator</h3><p>At Earth's equator (φ = 0°), and for a star with declination strictly between −90° and +90°, the horizon equation reduces to cos H₀ = 0. Hence H₀ = 90° and the star spends half a sidereal rotation above the geometric horizon. Compare this with observers at high northern or southern latitudes in the experiment.</p></div>
+<p>Reconstruct the relationship: observer latitude + star declination → possible range of altitudes → visibility category → horizon crossing times.</p><textarea data-note="schema"></textarea>
+<div class="buttons"><button class="action back">← Derivation</button><button class="primary next">Apply to a new location →</button></div></section>
+
+<section class="step"><div class="tag">5 · TRANSFER PROBLEM</div><h2>Predict before revealing</h2><p>Imagine moving from 40° N to 60° N while tracking a star at δ = +50°. Think about the star's minimum altitude at lower meridian transit H = 180°.</p>
+<p><strong>Without referring to the experiment:</strong> will this star ever set at 60° N? Show the altitude-equation reasoning, not only the category.</p><textarea data-note="transfer"></textarea>
+<button class="action" id="reveal">Reveal the worked reasoning</button><div id="transferExplanation"></div>
+<div class="buttons"><button class="action back">← Views</button><button class="primary next">Evaluate the new chunk →</button></div></section>
+
+<section class="step"><div class="tag">6 · A04 RETRIEVAL</div><h2>Demonstrate competence</h2><p>Six questions test classification, geometry, the horizon equation, numerical reasoning, special cases, and transfer. Your scores are recorded locally and update your competence record; practice notes do not count toward the score.</p>
+<div id="quiz"></div><button class="primary" id="grade">Record A04 evaluation</button><div id="feedback"></div>
+<div class="buttons"><button class="action back">← Transfer</button><button class="primary next">Review one earlier chunk →</button></div></section>
+
+<section class="step"><div class="tag">7 · ADAPTIVE CUMULATIVE REVIEW</div><h2>Retrieve exactly one previous lesson</h2><p>A01, A02, or A03 is selected using prior demonstrated competence, how long since it was last practiced, and a small maintenance priority for older learning. Only <strong>one</strong> earlier module is reviewed in this lesson.</p>
+<div id="reviewIntro" class="note"></div><div id="reviewQuestion" class="q"></div><button class="primary" id="gradeReview">Record prior-module review</button><div id="reviewFeedback"></div>
+<div class="buttons"><button class="action back">← Assessment</button><button class="primary next">Learning record →</button></div></section>
+
+<section class="step"><div class="tag">8 · PROGRESS & NEXT STEPS</div><h2>Your learning record</h2><div id="summary" class="panel"></div>
+<p>Key schema: <strong>latitude + declination + Earth rotation → altitude range → rise/set, circumpolar, or never visible</strong>.</p>
+<p>Try to rederive the horizon equation without looking at the worked solution, then return to the graph to test different limiting cases.</p>
+<button class="action" id="redo">Revisit the experiment</button> · <a href="index.html">Return to course home</a>
+</section></main></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),all=s=>Array.from(document.querySelectorAll(s)),rad=Math.PI/180,key='astrochunklab_v1';
+let data={};try{data=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(e){}
+for(const k of ['a01','a02','a03','a04']){data[k] ||= {};data[k].attempts ||= [];data[k].notes ||= {};data[k].reviewAttempts ||= [];data[k].externalReviews ||= [];}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(data))}catch(e){$('summary').textContent='Browser storage blocked: progress may not persist.'}};
+let page=0;const titles=['1 · Experience','2 · Three cases','3 · Horizon equation','4 · Five views','5 · Transfer','6 · Evaluation','7 · Prior review','8 · Progress'];
+titles.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.onclick=()=>go(i);$('nav').append(b)});
+function go(i){page=Math.max(0,Math.min(titles.length-1,i));all('.step').forEach((x,j)=>x.classList.toggle('active',j===page));all('#nav button').forEach((x,j)=>x.classList.toggle('active',j===page));window.scrollTo(0,0)}
+all('.next').forEach(x=>x.onclick=()=>go(page+1));all('.back').forEach(x=>x.onclick=()=>go(page-1));
+all('[data-note]').forEach(t=>{const k=t.dataset.note;t.value=data.a04.notes[k]||'';t.oninput=()=>{data.a04.notes[k]=t.value;save()}});
+let lat=40,dec=30,hour=-90; const sin=x=>Math.sin(x*rad),cos=x=>Math.cos(x*rad),fmt=x=>(x>=0?'+':'')+x+'°';
+function altitude(phi,d,H){return Math.asin(Math.max(-1,Math.min(1,sin(phi)*sin(d)+cos(phi)*cos(d)*cos(H))))/rad}
+function classification(phi,d){let lo=altitude(phi,d,180),hi=altitude(phi,d,0),eps=1e-7;if(lo>eps)return {label:'Circumpolar — always above',lo,hi,h0:null};if(hi < -eps)return {label:'Never rises',lo,hi,h0:null};if(Math.abs(lo)<eps||Math.abs(hi)<eps)return {label:'Touches the horizon (boundary case)',lo,hi,h0:null};let x=-Math.tan(phi*rad)*Math.tan(d*rad);return {label:'Rises and sets',lo,hi,h0:Math.acos(Math.max(-1,Math.min(1,x)))/rad}}
+function sEl(name,attrs,parent){let e=document.createElementNS('http://www.w3.org/2000/svg',name);for(let k in attrs)e.setAttribute(k,attrs[k]);parent.append(e);return e}
+function draw(){lat=+$('lat').value;dec=+$('dec').value;hour=+$('hour').value;$('latOut').textContent=fmt(lat);$('decOut').textContent=fmt(dec);$('hourOut').textContent=(hour/15).toFixed(2)+' h ('+fmt(hour)+')';
+const g=$('graph');g.replaceChildren();const L=60,R=622,T=25,B=340,x=h=>L+(h+180)/360*(R-L),y=a=>B-(a+90)/180*(B-T);
+sEl('rect',{x:L,y:T,width:R-L,height:y(0)-T,fill:'#183e43'},g);sEl('rect',{x:L,y:y(0),width:R-L,height:B-y(0),fill:'#272b43'},g);
+for(let a=-90;a<=90;a+=30){sEl('line',{x1:L,y1:y(a),x2:R,y2:y(a),stroke:a===0?'#e9c781':'#3b5269','stroke-width':a===0?2:1},g);let t=sEl('text',{x:L-9,y:y(a)+4,fill:'#b4cddd','text-anchor':'end','font-size':12},g);t.textContent=a+'°'}
+for(let H=-180;H<=180;H+=90){sEl('line',{x1:x(H),y1:T,x2:x(H),y2:B,stroke:'#3b5269','stroke-dasharray':'3 5'},g);let t=sEl('text',{x:x(H),y:B+20,'text-anchor':'middle',fill:'#b4cddd','font-size':12},g);t.textContent=(H/15)+' h'}
+let above='',below='';for(let H=-180;H<=180;H+=1){let a=altitude(lat,dec,H),pt=x(H).toFixed(2)+','+y(a).toFixed(2);if(H===-180){above='M'+pt;below='M'+pt}else{above+=' L'+pt;below+=' L'+pt}}
+sEl('polyline',{points:Array.from({length:361},(_,i)=>{let H=i-180;return x(H)+','+y(altitude(lat,dec,H))}).join(' '),fill:'none',stroke:'#eac581','stroke-width':2.7},g);
+let marks=[];for(let H=-180;H<=180;H+=0.5){let a=altitude(lat,dec,H);if(a>=0)marks.push(x(H)+','+y(a));else if(marks.length){sEl('polyline',{points:marks.join(' '),fill:'none',stroke:'#85e4ca','stroke-width':4},g);marks=[]}}if(marks.length)sEl('polyline',{points:marks.join(' '),fill:'none',stroke:'#85e4ca','stroke-width':4},g);
+sEl('line',{x1:x(hour),y1:T,x2:x(hour),y2:B,stroke:'#9ac4d1','stroke-dasharray':'4 5'},g);sEl('circle',{cx:x(hour),cy:y(altitude(lat,dec,hour)),r:7,fill:'#f6d28b',stroke:'#102033','stroke-width':2},g);
+let c=classification(lat,dec),current=altitude(lat,dec,hour),msg='<strong>'+c.label+'</strong><p>Current altitude: <strong>'+current.toFixed(1)+'°</strong>. Highest altitude: '+c.hi.toFixed(1)+'°. Lowest altitude: '+c.lo.toFixed(1)+'°.</p>';
+if(c.h0!==null)msg+='<p>Rises at H = −'+c.h0.toFixed(1)+'°, sets at H = +'+c.h0.toFixed(1)+'°. Above horizon for '+(2*c.h0/15).toFixed(2)+' sidereal hours.</p>';
+else msg+='<p>No two distinct geometric-horizon crossings in a rotation.</p>';
+$('reading').innerHTML=msg;
+}
+['lat','dec','hour'].forEach(id=>$(id).oninput=()=>{$('preset').value='custom';draw()});
+$('preset').onchange=()=>{let p={rise:[40,20,-110],always:[60,50,0],never:[60,-50,0],equator:[0,20,0]}[$('preset').value];if(p){['lat','dec','hour'].forEach((n,i)=>$(n).value=p[i]);draw()}};
+$('advance').onclick=()=>{$('hour').value= ((+$('hour').value+180+45)%360)-180;draw()};
+$('reset').onclick=()=>{['lat','dec','hour'].forEach((n,i)=>$(n).value=[40,30,-90][i]);$('preset').value='custom';draw()};draw();
+const views=[
+['Physical','Earth rotates beneath the nearly fixed star direction. Observers at different latitudes carry different horizons through space, so their visibility classifications can differ.'],
+['Geometric','The star follows a circle about a celestial pole in the observer’s sky. The local horizon cuts that circle in two places, misses it, or touches it at a boundary.'],
+['Trigonometric','The altitude equation gives the height of the star at each hour angle. Set altitude to zero to find crossings; examine H = 0° and 180° to check extrema.'],
+['Algebraic','The horizon condition cos H₀ = −tan φ tan δ has real crossings only if the right side is within [−1, 1]. Equality gives a tangent rather than two crossings.'],
+['Observational','An object’s geometric time above the horizon is not the same as nighttime visibility. Atmospheric extinction, sky brightness, refraction, and obstructions affect real observing.']
+];views.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v[0];b.onclick=()=>{all('#views button').forEach((b,j)=>b.classList.toggle('active',i===j));$('viewText').textContent=v[1]};$('views').append(b)});$('views').firstChild.click();
+$('reveal').onclick=()=>{$('transferExplanation').innerHTML='<div class="note">At lower transit H = 180°, sin h = sin60° sin50° − cos60° cos50° = −cos110° ≈ 0.342. Therefore h = +20°. Even at its lowest point the star remains 20° above the horizon: it is circumpolar at 60° N. At 40° N the minimum is 40° + 50° − 90° = 0°, so it just touches the horizon, a boundary case.</div>'};
+const quiz=[
+{q:'At φ = 60° N, a star has δ = +50°. Which best describes it?',opts:['Always above the geometric horizon','Rises and sets twice each rotation','Never rises','Always exactly on the horizon'],correct:0,why:'Minimum altitude occurs at H = 180° and equals 20°, so the star never sets.',skill:'classification'},
+{q:'Which equation gives the geometric-horizon crossing hour angle H₀ for nonpolar φ and δ?',opts:['sin H₀ = tan φ tan δ','cos H₀ = −tan φ tan δ','cos H₀ = sin φ sin δ','tan H₀ = cos φ cos δ'],correct:1,why:'Set h = 0 in sin h = sinφ sinδ + cosφ cosδ cosH and divide by cosφ cosδ.',skill:'derivation'},
+{q:'At latitude 0°, for a star at δ = +20°, how many sidereal hours is it above the geometric horizon?',opts:['6','8','12','18'],correct:2,why:'At φ = 0°, cos H₀ = 0, so H₀ = 90° and the duration is 180° / 15° per hour = 12 h.',skill:'duration'},
+{q:'For a star that rises and sets, which hour-angle sign corresponds to rising?',opts:['Negative hour angle, east of upper meridian','Positive hour angle, west of upper meridian','Zero hour angle, at upper transit','180° hour angle, at lower transit'],correct:0,why:'Rising is at H = −H₀, while setting is at H = +H₀.',skill:'geometry'},
+{q:'A computed cos H₀ value of +1.2 means what?',opts:['The star stays strictly above the horizon','The star stays strictly below the horizon','The star rises at +1.2 sidereal hours','There are exactly two crossing times'],correct:1,why:'Because cos H cannot exceed 1 and the altitude maximum is negative, the star never rises.',skill:'classification'},
+{q:'At φ = 40° N and δ = +50°, what is the star’s minimum altitude, ignoring refraction?',opts:['−10°','0°','+10°','+50°'],correct:1,why:'At lower transit H = 180°, hmin = φ + δ − 90° = 0°. The track just touches the horizon.',skill:'transfer'}
+];
+quiz.forEach((q,i)=>{let d=document.createElement('div');d.className='q';let s=document.createElement('strong');s.textContent=(i+1)+'. '+q.q;d.append(s);q.opts.forEach((a,j)=>{let l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name='q'+i;r.value=j;l.append(r,document.createTextNode(' '+a));d.append(l)});$('quiz').append(d)});
+function weighted(a){if(!a?.length)return null;let b=a.slice(-4),den=b.reduce((s,_,i)=>s+i+1,0);return Math.round(b.reduce((s,v,i)=>s+(i+1)*(v.score||0),0)/den)}
+function stats(){let sc=weighted(data.a04.attempts);$('sideScore').textContent=sc===null?'Not assessed':sc+'%';$('sideMeter').style.width=(sc||0)+'%';$('summary').innerHTML='<strong>A04 competence:</strong> '+(sc===null?'Not assessed':sc+'%')+'<p>'+data.a04.attempts.length+' recorded A04 evaluations; '+data.a04.reviewAttempts.length+' recorded prior-module review(s).</p><p>Current review target: '+(data.a04.reviewTarget||'not yet selected')+'.</p>'}
+$('grade').onclick=()=>{let answers=quiz.map((q,i)=>document.querySelector('input[name="q'+i+'"]:checked'));if(answers.some(x=>!x)){$('feedback').textContent='Answer all six questions before recording the result.';return}
+let right=answers.map((v,i)=>+v.value===quiz[i].correct),score=Math.round(100*right.filter(Boolean).length/quiz.length);
+data.a04.attempts.push({score,time:new Date().toISOString(),skills:Object.fromEntries(quiz.map((q,i)=>[q.skill+'_'+i,right[i]]))});save();stats();
+$('feedback').innerHTML='<div class="note"><strong>'+score+'% recorded.</strong>'+quiz.map((q,i)=>'<p>'+(right[i]?'✓':'Review:')+' '+q.why+'</p>').join('')+'</div>'};
+const prior=['a01','a02','a03'];function priority(k){let a=data[k],s=weighted(a.attempts),last=[...(a.attempts||[]),...(a.externalReviews||[])].map(x=>Date.parse(x.time||'')).filter(Number.isFinite).sort((x,y)=>y-x)[0];let age=last?(Date.now()-last)/86400000:60;return (s===null?50:100-s)+Math.min(25,Math.max(0,age))*1.2+(k==='a01'?3:k==='a02'?2:1)}
+if(!prior.includes(data.a04.reviewTarget)){data.a04.reviewTarget=prior.slice().sort((a,b)=>priority(b)-priority(a))[0];save()}
+const target=data.a04.reviewTarget;
+const reviews={
+a01:{label:'A01 · Celestial sphere',schema:'Latitude and the angle of the north celestial pole above the northern horizon.',question:'At an observer latitude of 35° N, what is the altitude of the north celestial pole?',opts:['0°','35°','55°','90°'],correct:1,why:'The north celestial pole altitude equals the geographic latitude in the northern hemisphere.'},
+a02:{label:'A02 · Diurnal motion',schema:'Earth’s eastward spin and the apparent westward motion of distant stars.',question:'Relative to distant stars, how far does Earth rotate during 4 sidereal hours?',opts:['30°','45°','60°','90°'],correct:2,why:'Four sidereal hours are 4/24 of 360°, which is 60°.'},
+a03:{label:'A03 · Coordinate systems',schema:'Convert a star’s right ascension and sidereal time into hour angle.',question:'If local sidereal time is 9 h and a star has RA = 6 h, what is its hour angle?',opts:['−3 h','+3 h','+6 h','+15 h'],correct:1,why:'Hour angle = local sidereal time − right ascension = 9 h − 6 h = +3 h (west of the meridian).'}
+};let rv=reviews[target];$('reviewIntro').innerHTML='<strong>Selected: '+rv.label+'</strong><p>Retrieve the relation: '+rv.schema+'</p>';
+let h=document.createElement('strong');h.textContent=rv.question;$('reviewQuestion').append(h);
+rv.opts.forEach((opt,i)=>{let l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name='prior';r.value=i;l.append(r,document.createTextNode(' '+opt));$('reviewQuestion').append(l)});
+$('gradeReview').onclick=()=>{let a=document.querySelector('input[name="prior"]:checked');if(!a){$('reviewFeedback').textContent='Select an answer first.';return}let correct=+a.value===rv.correct,score=correct?100:0,time=new Date().toISOString();data.a04.reviewAttempts.push({module:target,score,time,kind:'schema-retrieval'});data[target].externalReviews.push({source:'A04',score,time});save();stats();$('reviewFeedback').innerHTML='<div class="note">'+(correct?'Correct. ':'Not yet. ')+rv.why+' Your retrieval is saved in '+target.toUpperCase()+'.</div>'};
+$('redo').onclick=()=>go(0);stats();go(0);
+})();
+</script></body></html>
