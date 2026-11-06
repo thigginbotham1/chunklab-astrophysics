@@ -8,6 +8,7 @@ Offline, browser-based interactive astrophysics lessons, organized conceptually 
 - **A03** — Celestial Coordinate Systems (accepted Nov 5, 2026; interactive horizontal/equatorial coordinates, altitude derivation, one adaptive prior-module review)
 - **A04** — Star Visibility: Rising, Setting and Circumpolar Motion (accepted Nov 5, 2026, as-is; interactive altitude diagram, geometric horizon derivation, adaptive one-module review)
 - **A05** — Sidereal Time, Solar Time, and Earth’s Orbit (accepted Nov 6, 2026 after defining all derivation variables; orbital geometry, angular-rate derivation, daily transit drift, adaptive one-module review)
+- **A06** — The Ecliptic, Earth’s Axial Tilt, and Seasons (for review Nov 6, 2026; synchronized solar declination, noon altitude and daylight graphs, vector derivation, adaptive single-module review)
 - `index.html` — course launcher
 - `Launch_Astrophysics_ChunkLab.bat` — Windows launch helper
 
