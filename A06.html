@@ -96,7 +96,7 @@ E('line',{x1:315,y1:35,x2:315,y2:SY,stroke:'#53768c','stroke-dasharray':'5 6'},s
 T(sky,315,50,'Zenith',{'text-anchor':'middle'});
 T(sky,SL,SY+23,'South',{'font-size':13});T(sky,SR,SY+23,'North',{'font-size':13,'text-anchor':'end'});
 T(sky,315,333,'Solar noon: Sun lies on the local meridian',{'font-size':13,'text-anchor':'middle'});
-let signed=phi-dec;let SX=315+Math.sign(signed)*Math.min(237,Math.abs(signed)/90*237),altY=SY-noon/90*232;
+let signed=phi-dec;let SX=315-Math.sign(signed)*Math.min(237,Math.abs(signed)/90*237),altY=SY-noon/90*232;
 E('line',{x1:315,y1:SY,x2:SX,y2:altY,stroke:'#d9c989','stroke-width':2},sky);
 E('circle',{cx:SX,cy:altY,r:13,fill:'#f5cd71',stroke:'#ffe3a5','stroke-width':3},sky);
 T(sky,Math.min(SR-5,Math.max(SL+5,SX)),Math.max(25,altY-20),'h = '+noon.toFixed(1)+'°',{'text-anchor':'middle',fill:'#f1d495','font-size':15});
