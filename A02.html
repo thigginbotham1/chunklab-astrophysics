@@ -54,7 +54,7 @@ let earthPoints=pairStars.map((z,i)=>{let a=z.a*PAIR;return [ECX+STAR_R*Math.cos
 pairLinks.forEach(([i,j])=>pairEl('line',{x1:earthPoints[i][0],y1:earthPoints[i][1],x2:earthPoints[j][0],y2:earthPoints[j][1],stroke:'#8cb6c9','stroke-width':1.5},earth));
 earthPoints.forEach((p,i)=>pairEl('circle',{cx:p[0],cy:p[1],r:pairStars[i].r,fill:i===0?'#85e5c9':'#e8eef9'},earth));
 let anchor=earthPoints[0];pairEl('line',{x1:ox,y1:oy,x2:anchor[0],y2:anchor[1],stroke:'#8ce4ca','stroke-width':1.8,'stroke-dasharray':'5 5'},earth);
-pairLabel(earth,ECX,327,'View along Earth's rotation axis (North Pole)',{'text-anchor':'middle','font-size':12});
+pairLabel(earth,ECX,327,'View along Earth’s rotation axis (North Pole)',{'text-anchor':'middle','font-size':12});
 pairLabel(earth,ECX,307,'Fixed stars (distances compressed schematically)',{'text-anchor':'middle','font-size':12,fill:'#b8cddd'});
 // Observational schematic: hour angle increases toward west as Earth turns.
 const X0=44,X1=516,Y0=291,YTOP=42,mid=280;
