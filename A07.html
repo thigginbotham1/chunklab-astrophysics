@@ -64,6 +64,7 @@ const sin=x=>Math.sin(x*D),cos=x=>Math.cos(x*D),norm=a=>((a%360)+360)%360,round=
 function current(){return {t:+$('years').value,eps:+$('tilt').value,lon:+$('lon').value,lat:+$('lat').value}}
 function position(t,eps,lon,lat){let psi=50.3*t/3600,l=lon+psi,x=cos(lat)*cos(l),y=cos(lat)*sin(l)*cos(eps)-sin(lat)*sin(eps),z=cos(lat)*sin(l)*sin(eps)+sin(lat)*cos(eps);return {ra:norm(Math.atan2(y,x)*R),dec:Math.asin(Math.max(-1,Math.min(1,z)))*R,psi}}
 function unwrap(a,base){return a-base-360*Math.round((a-base)/360)}
+function raAdvance(t,eps,lon,lat){let prev=position(0,eps,lon,lat).ra,total=0,steps=Math.max(1,Math.ceil(t/100));for(let i=1;i<=steps;i++){let next=position(t*i/steps,eps,lon,lat).ra;total+=unwrap(next,prev);prev=next}return total}
 function draw(){let {t,eps,lon,lat}=current(),a=position(t,eps,lon,lat),orig=position(0,eps,lon,lat);$('yearsOut').textContent=t.toLocaleString();$('tiltOut').textContent=round(eps)+'°';$('lonOut').textContent=lon+'°';$('latOut').textContent=lat+'°';
 let p=$('pole');p.replaceChildren();let cx=274,cy=167,rad=eps*4.1,phase=2*Math.PI*t/25772,xx=cx+rad*Math.cos(phase),yy=cy+rad*Math.sin(phase);
 E('circle',{cx,cy,r:Math.max(0.01,rad),fill:'none',stroke:'#8aacc2','stroke-dasharray':'5 7','stroke-width':2},p);
@@ -81,18 +82,18 @@ E('line',{x1:ox,y1:oy,x2:ox+rr*cos(lon),y2:oy-rr*sin(lon),stroke:'#8be5c9','stro
 E('circle',{cx:ox+rr*cos(lon),cy:oy-rr*sin(lon),r:6,fill:'#8be5c9'},c);
 T(c,13,24,'Green: fixed star direction');T(c,13,42,'Gold: moving equinox (schematic)');T(c,15,229,'Angles projected into ecliptic reference plane');
 $('readout').innerHTML='<strong>Elapsed:</strong> '+t.toLocaleString()+' years<br><strong>Equinox drift ψ:</strong> '+round(a.psi)+'°<br><strong>Fixed star, moving equatorial grid:</strong><br>RA α = '+round(a.ra/15,3)+' h · Dec δ = '+round(a.dec)+'°<br><span class="small">At J2000: RA '+round(orig.ra/15,3)+' h; Dec '+round(orig.dec)+'°.</span>';
-$('starRead').innerHTML='<strong>Fixed source:</strong> λ₀ = '+lon+'°, β = '+lat+'°<br><strong>J2000:</strong> α = '+round(orig.ra/15,3)+' h; δ = '+round(orig.dec)+'°<br><strong>Selected date:</strong> α = '+round(a.ra/15,3)+' h; δ = '+round(a.dec)+'°<br><strong>Change:</strong> Δα = '+round(unwrap(a.ra,orig.ra),2)+'°; Δδ = '+round(a.dec-orig.dec,2)+'°.';
+$('starRead').innerHTML='<strong>Fixed source:</strong> λ₀ = '+lon+'°, β = '+lat+'°<br><strong>J2000:</strong> α = '+round(orig.ra/15,3)+' h; δ = '+round(orig.dec)+'°<br><strong>Selected date:</strong> α = '+round(a.ra/15,3)+' h; δ = '+round(a.dec)+'°<br><strong>Change:</strong> Δα = '+round(raAdvance(t,eps,lon,lat),2)+'°; Δδ = '+round(a.dec-orig.dec,2)+'°.';
 let svg=$('history');svg.replaceChildren();let L=58,RR=568,top=22,mid=151,bottom=291,x=v=>L+v/26000*(RR-L),ys=(v,scale,base)=>base-v*scale;
 E('rect',{x:L,y:top,width:RR-L,height:bottom-top,rx:7,fill:'#112d43'},svg);
 for(let tick=0;tick<=26000;tick+=6500){let xx=x(tick);E('line',{x1:xx,y1:top,x2:xx,y2:bottom,stroke:'#43647b','stroke-dasharray':'4 6'},svg);T(svg,xx,315,tick.toLocaleString(),{'text-anchor':'middle'})}
 T(svg,18,14,'Δα from J2000 (degrees)');T(svg,18,172,'Δδ from J2000 (degrees)');T(svg,310,336,'Years since J2000',{'text-anchor':'middle'});
 let pointsA=[],pointsB=[],maxRA=0,maxDEC=0,samples=[];
-for(let i=0;i<=130;i++){let u=i*200,b=position(u,eps,lon,lat),v=unwrap(b.ra,orig.ra),w=b.dec-orig.dec;samples.push([u,v,w]);maxRA=Math.max(maxRA,Math.abs(v));maxDEC=Math.max(maxDEC,Math.abs(w))}
+for(let i=0;i<=130;i++){let u=i*200,b=position(u,eps,lon,lat),v=raAdvance(u,eps,lon,lat),w=b.dec-orig.dec;samples.push([u,v,w]);maxRA=Math.max(maxRA,Math.abs(v));maxDEC=Math.max(maxDEC,Math.abs(w))}
 let raScale=46/Math.max(10,maxRA),decScale=45/Math.max(5,maxDEC);
 for(let [u,v,w] of samples){pointsA.push(x(u)+','+ys(v,raScale,89));pointsB.push(x(u)+','+ys(w,decScale,229))}
 E('line',{x1:L,y1:89,x2:RR,y2:89,stroke:'#59778a'},svg);E('line',{x1:L,y1:229,x2:RR,y2:229,stroke:'#59778a'},svg);
 E('polyline',{points:pointsA.join(' '),fill:'none',stroke:'#e7c87e','stroke-width':3},svg);E('polyline',{points:pointsB.join(' '),fill:'none',stroke:'#88e4ce','stroke-width':3},svg);
-E('circle',{cx:x(t),cy:ys(unwrap(a.ra,orig.ra),raScale,89),r:6,fill:'#f3d38b'},svg);
+E('circle',{cx:x(t),cy:ys(raAdvance(t,eps,lon,lat),raScale,89),r:6,fill:'#f3d38b'},svg);
 E('circle',{cx:x(t),cy:ys(a.dec-orig.dec,decScale,229),r:6,fill:'#9eedd8'},svg);
 T(svg,RR-4,52,'Gold · ΔRA',{'text-anchor':'end'});T(svg,RR-4,190,'Mint · ΔDec',{'text-anchor':'end'});
 }
