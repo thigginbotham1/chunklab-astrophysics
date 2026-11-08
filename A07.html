@@ -8,7 +8,7 @@
 <div class="layout"><aside><div class="tag">LESSON NAVIGATION</div><nav id="nav"></nav><hr style="border:0;border-top:1px solid #36566e"><p>A07 competence</p><strong id="score">Not assessed</strong><div class="meter" style="margin:12px 0"><div id="meter"></div></div><p class="small">Same local progress record as A01–A06. Your earlier answers remain untouched.</p></aside><main>
 <section class="step active"><div class="tag">1 · EXPERIENCE</div><h2>A star stands still. Why do its coordinates change?</h2>
 <p>Imagine a distant star with negligible intrinsic motion. Earth's rotation axis slowly changes its orientation. The celestial north pole therefore traces a circle around the <em>north ecliptic pole</em>, while the celestial equator and equinox move with it. Change the elapsed years and rotate the 3D view to see how a fixed star gets new coordinates.</p>
-<div class="controls"><label>Years after J2000.0: <output id="yearsOut">0</output><input id="years" type="range" min="0" max="26000" step="100" value="0"></label><label>Demonstration axial tilt: <output id="tiltOut">23.44°</output><input id="tilt" type="range" min="0" max="35" step=".01" value="23.44"></label></div>
+<div class="controls"><label>Years after J2000.0: <output id="yearsOut">0</output><input id="years" type="range" min="0" max="26000" step="any" value="0"></label><label>Demonstration axial tilt: <output id="tiltOut">23.44°</output><input id="tilt" type="range" min="0" max="35" step=".01" value="23.44"></label></div>
 <div class="two" style="margin-top:13px">
 <div class="viz"><strong>Three-dimensional celestial sphere</strong><div class="a07sphere"><canvas id="a07canvas" role="img" aria-label="Rotatable three-dimensional celestial sphere showing the moving Earth axis, celestial equator, ecliptic, equinox and a fixed star"></canvas><div class="a07hint">Drag to rotate · Scroll to zoom</div></div>
 <div class="a07legend"><span style="color:#8be5c9">● Fixed star</span><span style="color:#f0ce86">● Axis / equinox</span><span style="color:#7bb9f1">● Celestial equator</span><span style="color:#d8a2ed">● Ecliptic</span></div>
@@ -165,7 +165,7 @@ for(let id of ['a07outside','a07poleview','a07starview'])$(id).addEventListener(
 $('a07camerazero').addEventListener('click',()=>{zoom=1;camera('a07outside');});
 for(let id of ['years','tilt','reset'])$(id).addEventListener(id==='reset'?'click':'input',draw);
 $('a07play').addEventListener('click',()=>{play=!play;$('a07play').textContent=play?'❚❚ Pause':'▶ Play';last=0;if(play)requestAnimationFrame(tick);});
-function tick(now){if(!play)return;if(last){let val=(+$('years').value+(now-last)/1000*(+$('a07speed').value))%T;$('years').value=Math.round(val/100)*100;$('years').dispatchEvent(new Event('input',{bubbles:true}));}last=now;requestAnimationFrame(tick);}
+function tick(now){if(!play)return;if(last&&now-last>=40){const elapsed=Math.min((now-last)/1000,.25);const val=(+$('years').value+elapsed*(+$('a07speed').value))%T;$('years').value=val.toFixed(3);$('years').dispatchEvent(new Event('input',{bubbles:true}));last=now;}else if(!last){last=now;}requestAnimationFrame(tick);}
 c.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};c.setPointerCapture(e.pointerId);});
 c.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag.x)*.009;pitch=clamp(pitch+(e.clientY-drag.y)*.009,-PI/2+.03,PI/2-.03);drag={x:e.clientX,y:e.clientY};draw();});
 c.addEventListener('pointerup',()=>{drag=null;});c.addEventListener('pointercancel',()=>{drag=null;});
