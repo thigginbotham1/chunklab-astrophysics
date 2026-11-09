@@ -42,8 +42,17 @@
 <p><strong>Try it:</strong> Compare the three presets. If parallax drops by a factor of 10, what happens to distance?</p></div><div class="viz"><strong>Distance increases as parallax shrinks</strong><svg id="graph" viewBox="0 0 560 350" role="img" aria-label="Inverse relationship between parallax in arcseconds and distance in parsecs"></svg><p class="small">The plotted range is 0.05″–1.00″. The vertical axis is distance in parsecs.</p></div></div>
 <details><summary>Optional: a 1-arcsecond angle is extraordinarily small</summary><div><p>One degree contains 60 arcminutes; one arcminute contains 60 arcseconds. Thus one arcsecond is 1/3,600 of a degree. A tiny apparent shift can nonetheless reveal a large astronomical distance when measured precisely.</p></div></details>
 <div class="buttons"><button class="action back">← Derivation</button><button class="primary next">Compare five representations →</button></div></section>
-<section class="step"><div class="tag">5 · FIVE REPRESENTATIONS</div><h2>Reconstruct the same relationship five ways</h2><div id="views" class="tabs"></div><div class="note" id="viewText"></div><p>Build the sequence yourself: <strong>observer's baseline → changing line of sight → apparent angular shift → parallax semi-angle → inferred distance</strong>.</p><textarea data-note="schema" placeholder="Explain the chain, without relying on the formula alone."></textarea>
-<div class="buttons"><button class="action back">← Experiment</button><button class="primary next">Distinguish other motions →</button></div></section>
+<section class="step"><div class="tag">5 · FIVE REPRESENTATIONS</div><h2>One star, five ways to understand its distance</h2>
+<p class="small">Every view below uses the <strong>same star</strong> and the same value of parallax. Select a perspective to change both the explanation and the graphic; adjust parallax without leaving this section.</p>
+<div class="controls" style="margin:9px 0 12px"><label>Shared parallax p: <output id="viewsParOut">0.50″</output><input id="viewsPar" type="range" min="0.05" max="1" step=".01" value=".5"></label><div class="note" id="viewsSharedRead" style="margin:0;padding:9px 12px;font-size:14px"></div></div>
+<div id="views" class="tabs" role="group" aria-label="Five linked perspectives"></div>
+<div class="two" style="margin-top:9px">
+<div class="panel"><h3 id="viewsTitle">Physical perspective</h3><p id="viewText"></p><p class="small" id="viewsPrompt"></p><div class="note small" id="viewsMeaning"></div></div>
+<div class="viz"><strong id="viewsGraphicTitle">Physical geometry</strong><svg id="viewsGraphic" viewBox="0 0 600 350" role="img" aria-label="Changing parallax visual representation of the same selected star"></svg><p class="small" id="viewsGraphicCaption"></p></div>
+</div>
+<details><summary>Optional: how the five views connect</summary><div><p>Physical viewpoint change → triangle with an angle p → inverse distance graph → algebraic distance relation → measurement of two apparent sky positions. The diagrams intentionally exaggerate angular shifts while keeping every numerical label tied to the selected parallax.</p></div></details>
+<p><strong>Reconstruct:</strong> Explain how moving Earth lets us estimate the star's distance.</p><textarea data-note="schema" placeholder="Explain the chain, without relying on the formula alone."></textarea>
+<div class="buttons"><button class="action back">← Inverse relation</button><button class="primary next">Distinguish other motions →</button></div></section>
 <section class="step"><div class="tag">6 · DISENTANGLE EFFECTS</div><h2>Parallax is not proper motion or precession</h2>
 <table><tr><th>Effect</th><th>What changes</th><th>Typical signature</th></tr><tr><td>Annual parallax</td><td>Earth's viewing location</td><td>Repeating annual displacement</td></tr><tr><td>Proper motion</td><td>Star's direction through space relative to observer</td><td>Secular drift, approximately linear over short intervals</td></tr><tr><td>Precession</td><td>Equatorial reference axes</td><td>Coordinates change across many stars in an equinox-of-date frame</td></tr><tr><td>Aberration</td><td>Observer's velocity</td><td>Annual apparent displacement, physically different from parallax</td></tr></table>
 <p>A measured star position can contain <em>both</em> an annual parallax pattern and a slow proper-motion drift. A real astrometric reduction may model both, alongside aberration and reference-frame effects.</p>
@@ -92,8 +101,7 @@ for(let v=0;v<=20;v+=5){line(g,L,Y(v),R,Y(v),'#48657b',1,'4 6');T(g,L-10,Y(v)+5,
 for(let v=.1;v<=1.001;v+=.3){let xx=X(v);line(g,xx,top,xx,B,'#345269',1,'4 6');T(g,xx,B+22,fmt(v,1)+'″',{'text-anchor':'middle'})}
 let pts=[];for(let k=0;k<=190;k++){let q=.05+k*.005;pts.push(X(q)+','+Y(1/q))}E('polyline',{points:pts.join(' '),stroke:'#8be5c9','stroke-width':3,fill:'none'},g);E('circle',{cx:X(p),cy:Y(d),r:7,fill:'#f0ce86',stroke:'#0b2034','stroke-width':2},g);T(g,295,344,'Annual parallax p (arcseconds)',{'text-anchor':'middle'});}
 $('phase').oninput=draw;$('par').oninput=draw;$('parLocal').oninput=()=>{$('par').value=$('parLocal').value;draw()};all('[data-par-example]').forEach(b=>b.onclick=()=>{$('par').value=b.dataset.parExample;draw()});all('[data-phase]').forEach(b=>b.onclick=()=>{$('phase').value=b.dataset.phase;draw()});
-const views=[['Physical','Moving the observer changes the line of sight toward a nearby star. The star can remain stationary throughout.'],['Geometric','Earth supplies a 1 AU radius baseline. The parallax semi-angle p and distance d satisfy tan(p) = 1 AU/d.'],['Graphical','The observed star shifts against a distant background annually. Opposite orbital locations can be separated by 2p.'],['Algebraic','For tiny p in arcseconds, d in parsecs = 1/p. Double the distance and the parallax halves.'],['Measurement','Separate repeating yearly parallax from slow proper motion, reference-frame changes and annual aberration.']];
-views.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v[0];b.onclick=()=>{all('#views button').forEach((k,j)=>k.classList.toggle('active',i===j));$('viewText').textContent=v[1]};$('views').append(b)});$('views').firstChild.click();
+// The shared five-perspective visualization is initialized by a separate script below.
 $('reveal').onclick=()=>{$('challengeAnswer').innerHTML='<div class="note">The opposite-position difference is approximately 2p, so p = 0.40″/2 = <strong>0.20″</strong>. Distance is d = 1/0.20 = <strong>5 pc</strong> (about 16.3 light-years). If the full shift were 0.20″, then p = 0.10″ and d = <strong>10 pc</strong>. This assumes the observations isolate the maximum projected parallax displacement.</div>'};
 const questions=[
 {q:'What causes annual stellar parallax?',o:['A star moves around Earth each year','Earth observes the star from different orbital positions','Earth’s spin axis precesses once each year','The star becomes brighter in summer'],a:1,why:'It is the changing observer position along Earth’s orbit.',skill:'physical'},
@@ -149,5 +157,65 @@ read.innerHTML='<strong>Distance:</strong> '+dPc.toFixed(2)+' pc = '+dAu.toLocal
 distance.addEventListener('input',()=>{par.value=(1/+distance.value).toFixed(5);par.dispatchEvent(new Event('input',{bubbles:true}));paint()});
 par.addEventListener('input',paint);toggle.addEventListener('change',paint);document.querySelectorAll('#nav button,.next,.back').forEach(b=>b.addEventListener('click',()=>requestAnimationFrame(paint)));
 paint();
+})();
+</script><script id="a08-five-views-script">
+(()=>{'use strict';
+const $=id=>document.getElementById(id),root=$('viewsGraphic'),main=$('par'),local=$('viewsPar');if(!root||!main||!local)return;
+const NS='http://www.w3.org/2000/svg',INK='#dce9f2',MINT='#8be5c9',GOLD='#f0ce86',BLUE='#7bb9f1',PURPLE='#d8a2ed',MUTED='#91a9ba';let active=0;
+function node(tag,attrs={},parent=root){const n=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));parent.append(n);return n}
+function txt(x,y,s,size=14,color=INK,anchor='middle',parent=root){const t=node('text',{x,y,fill:color,'font-size':size,'font-family':'Segoe UI,system-ui,sans-serif','text-anchor':anchor},parent);t.textContent=s;return t}
+function ln(x1,y1,x2,y2,c=INK,w=2,dash){node('line',{x1,y1,x2,y2,stroke:c,'stroke-width':w,...(dash?{'stroke-dasharray':dash}:{})})}
+function point(x,y,c,r=7){node('circle',{cx:x,cy:y,r,fill:c,stroke:'#10283a','stroke-width':2})}
+function backdrop(){root.replaceChildren();node('rect',{x:7,y:7,width:586,height:336,rx:12,fill:'#0b2439'});}
+function physical(p,d){const x1=215,x2=385,y=255,S={x:300,y:70},center=300;
+node('ellipse',{cx:center,cy:y,rx:95,ry:40,fill:'none',stroke:'#658aa0','stroke-width':2});ln(x1,y,S.x,S.y,MINT,2.8);ln(x2,y,S.x,S.y,GOLD,2.8);point(300,y,GOLD,10);point(x1,y,BLUE,8);point(x2,y,BLUE,8);point(S.x,S.y,MINT,8);
+for(const [x,yy] of [[55,58],[100,149],[515,85],[549,192],[53,286],[518,270]])point(x,yy,MUTED,2.5);
+txt(300,44,'Nearby star (fixed)',15,MINT);txt(300,286,'Sun',13,GOLD);txt(x1,282,'Earth A',13,BLUE);txt(x2,282,'Earth B',13,BLUE);
+txt(300,318,'Two changing sightlines · same stationary star',13,MUTED);
+txt(300,125,'p = '+p.toFixed(2)+'″ · d = '+d.toFixed(2)+' pc',14,INK);
+}
+function geometry(p,d){const S={x:275,y:53},U={x:275,y:278},E={x:420,y:278};ln(S.x,S.y,U.x,U.y,BLUE,3);ln(U.x,U.y,E.x,E.y,GOLD,3);ln(E.x,E.y,S.x,S.y,MINT,3);
+node('path',{d:'M275 260 L293 260 L293 278',fill:'none',stroke:INK,'stroke-width':2});
+node('path',{d:'M275 102 A49 49 0 0 1 298 95',fill:'none',stroke:PURPLE,'stroke-width':3});
+point(S.x,S.y,MINT,7);point(U.x,U.y,GOLD,9);point(E.x,E.y,BLUE,8);
+txt(275,35,'Star',14,MINT);txt(275,303,'Sun',14,GOLD);txt(428,307,'Earth',14,BLUE);txt(258,169,'d = '+d.toFixed(2)+' pc',14,BLUE,'end');txt(345,269,'b = 1 AU',14,GOLD);txt(385,149,'r',16,MINT);txt(310,90,'p = '+p.toFixed(2)+'″',14,PURPLE,'start');
+txt(64,70,'opposite: b',14,GOLD,'start');txt(64,93,'adjacent: d',14,BLUE,'start');txt(64,116,'hypotenuse: r',14,MINT,'start');
+txt(300,333,'tan p = b / d    ·    sin p = b / r    ·    cos p = d / r',13,INK);
+}
+function graphical(p,d){const L=75,R=545,T=34,B=290,x=v=>L+(v-.05)/.95*(R-L),y=v=>B-v/20*(B-T);
+for(let i=0;i<=20;i+=5){ln(L,y(i),R,y(i),'#3d5b73',1,'4 5');txt(L-8,y(i)+5,i+' pc',12,MUTED,'end')}
+for(let v=.1;v<=1.0001;v+=.3){ln(x(v),T,x(v),B,'#3d5b73',1,'4 5');txt(x(v),B+21,v.toFixed(1)+'″',12,MUTED)}
+const pts=[];for(let i=0;i<=190;i++){const v=.05+i*.005;pts.push(x(v).toFixed(2)+','+y(1/v).toFixed(2))}
+node('polyline',{points:pts.join(' '),fill:'none',stroke:MINT,'stroke-width':3});point(x(p),y(d),GOLD,7);
+txt(315,336,'Parallax p (arcseconds) →',14,INK);txt(315,20,'Distance decreases when parallax increases',13,MUTED);
+txt(Math.min(520,x(p)+18),Math.max(36,y(d)-14),p.toFixed(2)+'″ → '+d.toFixed(2)+' pc',12,GOLD,'end');
+}
+function algebra(p,d){const small=(1/p).toFixed(2),rows=[['Geometry','tan p = b / d'],['Rearrange','d = b / tan p'],['Tiny p in radians','tan p ≈ p'],['Convert units','d(pc) ≈ 1 / p(arcsec)'],['Selected star','1 / '+p.toFixed(2)+'″ = '+small+' pc']];
+rows.forEach((r,i)=>{const y=18+i*63;node('rect',{x:28,y,width:544,height:49,rx:8,fill:i===4?'#244657':'#15354a',stroke:i===4?MINT:'#42627b'});
+txt(44,y+20,r[0],12,i===4?MINT:MUTED,'start');txt(300,y+39,r[1],19,i===4?GOLD:INK);if(i<4)txt(300,y+60,'↓',13,MINT)});
+}
+function measurement(p,d){const mid=297,half=170*p,ya=151;
+node('rect',{x:35,y:39,width:530,height:259,rx:9,fill:'#132f44',stroke:'#56768d'});
+for(const [x,y] of [[82,81],[146,249],[189,118],[425,102],[510,228],[467,270],[331,72]])point(x,y,MUTED,3);
+ln(mid-half,ya,mid+half,ya,PURPLE,2,'5 5');point(mid-half,ya,GOLD,8);point(mid+half,ya,MINT,8);
+ln(mid-half,ya-30,mid-half,ya+30,GOLD,1.3);ln(mid+half,ya-30,mid+half,ya+30,MINT,1.3);
+txt(mid-half,ya-46,'Observation A',12,GOLD);txt(mid+half,ya+55,'Observation B',12,MINT);
+txt(300,211,'Full six-month shift = 2p = '+(2*p).toFixed(2)+'″',15,PURPLE);
+txt(300,240,'Semi-angle p = '+p.toFixed(2)+'″',15,INK);
+txt(300,271,'Inferred distance = '+d.toFixed(2)+' pc',15,MINT);
+txt(300,326,'Background field held fixed · exaggerated angular scale',12,MUTED);
+}
+const views=[
+{title:'Physical · moving the observer',caption:'A and B are opposite Earth positions. Two lines of sight converge on the same unmoving star.',explain:'Earth changes location by about 2 AU between opposite points of its orbit. The nearby star can remain fixed in space; only the observer’s line of sight changes. A very distant background star has a much smaller apparent shift.',question:'Which object has actually moved: Earth, the nearby star, or both?',meaning:'The change in viewpoint creates the observed angular displacement.',draw:physical},
+{title:'Geometric · an angle in a triangle',caption:'Schematic geometry, not to scale: angle p at the star; right angle at the Sun.',explain:'A right triangle relates the 1 AU baseline b, the Sun–star distance d, and the Earth–star sightline r. The parallax semi-angle p satisfies tan p = b/d, while sin p = b/r and cos p = d/r.',question:'Which two sides make tangent the convenient ratio?',meaning:'One angle plus a known 1 AU baseline determines distance.',draw:geometry},
+{title:'Graphical · an inverse relationship',caption:'The gold dot is the same star; change p to move it along the inverse curve.',explain:'The distance–parallax graph is not a straight line. When the parallax is halved, the inferred distance doubles: d(pc) ≈ 1/p(arcsec). The curve approaches larger distances as the parallax becomes very small.',question:'How does the dot move when p goes from 0.50″ to 0.25″?',meaning:'The graph plots distance as a function of angular parallax.',draw:graphical},
+{title:'Algebraic · transform the relationship',caption:'Each step is a symbolic rewriting or approximation of the same triangle.',explain:'Start with the exact triangle relation, solve for d, and use the small-angle approximation tan p ≈ p (in radians). Expressing the distance in parsecs and the angle in arcseconds gives the compact reciprocal equation.',question:'Why must we convert angular units before using the reciprocal formula?',meaning:'The selected numerical result is the same distance as in every other view.',draw:algebra},
+{title:'Measurement · two sky observations',caption:'The nearby star appears at different positions against nearly fixed distant reference stars.',explain:'Compare the star against a distant reference field about six months apart, in favorable viewing geometry. The maximum full shift is approximately 2p, so divide that measured separation by two before computing d = 1/p. Actual astrometric reductions also account for proper motion and other effects.',question:'Why does a measured 2p separation not go directly into d = 1/p?',meaning:'The instrument measures a position difference; geometry converts it into distance.',draw:measurement}
+];
+function redraw(){const p=+main.value,d=1/p;local.value=p;$('viewsParOut').textContent=p.toFixed(2)+'″';$('viewsSharedRead').textContent='p = '+p.toFixed(2)+'″   ·   d = '+d.toFixed(2)+' pc   ·   full shift ≈ '+(2*p).toFixed(2)+'″';
+const v=views[active];$('viewsTitle').textContent=v.title;$('viewText').textContent=v.explain;$('viewsPrompt').textContent='Consider: '+v.question;$('viewsMeaning').textContent=v.meaning;$('viewsGraphicTitle').textContent=v.title;$('viewsGraphicCaption').textContent=v.caption;backdrop();v.draw(p,d);}
+views.forEach((v,i)=>{const b=document.createElement('button');b.textContent=['Physical','Geometric','Graphical','Algebraic','Measurement'][i];b.addEventListener('click',()=>{active=i;Array.from($('views').children).forEach((n,j)=>n.classList.toggle('active',j===active));redraw()});$('views').append(b)});
+local.addEventListener('input',()=>{main.value=local.value;main.dispatchEvent(new Event('input',{bubbles:true}))});main.addEventListener('input',redraw);
+$('views').firstElementChild.classList.add('active');redraw();
 })();
 </script></body></html>
