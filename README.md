@@ -10,7 +10,7 @@ Offline, browser-based interactive astrophysics lessons, organized conceptually 
 - **A05** — Sidereal Time, Solar Time, and Earth’s Orbit (accepted Nov 6, 2026 after defining all derivation variables; orbital geometry, angular-rate derivation, daily transit drift, adaptive one-module review)
 - **A06** — The Ecliptic, Earth’s Axial Tilt, and Seasons (accepted Nov 7, 2026; synchronized solar declination, noon altitude and daylight graphs, vector derivation, adaptive single-module review)
 - **A07** — Precession, Reference Epochs, and Changing Celestial Coordinates (accepted Nov 9, 2026; 3D pole precession, Earth observer view, motion distinctions, one-module adaptive review)
-- **A08** — Stellar Parallax: Measuring Distance by Changing Viewpoint (for review Nov 9, 2026; synchronized orbit and sky views, parsec derivation, one-module adaptive review)
+- **A08** — Stellar Parallax: Measuring Distance by Changing Viewpoint (accepted Nov 9, 2026; synchronized orbit and sky views, interactive trigonometric derivation, five graphical representations, local manipulatives, one-module adaptive review)
 - `index.html` — course launcher
 - `Launch_Astrophysics_ChunkLab.bat` — Windows launch helper
 
