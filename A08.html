@@ -20,7 +20,20 @@
 <div class="buttons"><button class="action back">← Experiment</button><button class="primary next">Derive distance →</button></div></section>
 <section class="step"><div class="tag">3 · MATHEMATICAL MODEL</div><h2>One angle gives a distance</h2>
 <p>Define <strong>d</strong> as star distance, <strong>b = 1 AU</strong> as the Sun-to-Earth baseline, and <strong>p</strong> as the stellar parallax angle. Treat Earth's orbit as circular and observe a star in the favorable geometry.</p>
-<div class="panel"><p class="formula">tan p = b / d</p><p>So the exact right-triangle relationship is:</p><p class="formula">d = b / tan p</p><p>For tiny angles measured in radians, <strong>tan p ≈ p</strong>, giving:</p><p class="formula">d ≈ 1 AU / p(rad)</p><p>There are 206,265 arcseconds in approximately one radian, because 1 radian = (180/π) degrees and 1 degree = 3,600 arcseconds.</p><p>Define <strong>1 parsec (pc)</strong> as the distance at which a baseline of 1 AU subtends 1 arcsecond. Then:</p><p class="formula">d(pc) = 1 / p(arcsec)</p></div>
+<div class="two"><div class="panel"><h3>Construct the right triangle</h3><p>From the star, the Sun and Earth lie in slightly different directions. At quadrature in this ideal geometry, they form a right triangle with the right angle at the Sun.</p>
+<p><strong>SOH–CAH–TOA:</strong> relative to the star's angle <em>p</em>, the opposite leg is the Sun–Earth baseline <em>b = 1 AU</em>, the adjacent leg is the Sun–star distance <em>d</em>, and the hypotenuse is the Earth–star sightline <em>r</em>.</p>
+<p class="formula">sin p = b / r</p><p class="formula">cos p = d / r</p><p class="formula">tan p = b / d</p>
+<p>Because <em>b</em> and <em>d</em> are the measured or inferred legs, tangent is the convenient exact relationship:</p><p class="formula">d = b / tan p</p>
+<p>For tiny angles <strong>in radians</strong>, sin p ≈ tan p ≈ p and cos p ≈ 1. Hence:</p><p class="formula">d ≈ 1 AU / p(rad)</p>
+<p>One radian contains approximately 206,265 arcseconds. Defining 1 parsec (pc) as the distance at which 1 AU subtends 1 arcsecond yields:</p><p class="formula">d(pc) ≈ 1 / p(arcsec)</p>
+<p class="small">This last formula is astronomically accurate at stellar parallax angles; the exact geometric definition uses the tangent.</p></div>
+<div class="viz" id="parallaxTrianglePanel"><strong>Right triangle · change the star's distance</strong>
+<div class="controls" style="margin-top:12px"><label>Star distance: <output id="triDistOut">2.00 pc</output><input id="triDist" type="range" min="1" max="20" step=".05" value="2"></label>
+<label><input type="checkbox" id="triShowTrig" checked style="width:auto;margin-right:7px">Show sin / cos / tan</label></div>
+<svg id="triSvg" viewBox="0 0 540 420" role="img" aria-label="Right triangle from star to Sun to Earth, showing parallax angle p, opposite baseline b, adjacent distance d, and hypotenuse r"></svg>
+<div class="note small" id="triValues" aria-live="polite"></div>
+<p class="small">Triangle is intentionally <strong>not drawn to scale</strong>: a real 1-AU leg is millions of times smaller than the star's distance. The labeled angle and numerical trig values are calculated, not read from the exaggerated drawing.</p>
+</div></div>
 <div class="note"><strong>Important:</strong> This familiar parsec equation uses the parallax semi-angle p, not the full six-month shift 2p. A 0.5″ parallax means a distance of approximately 2 pc, or about 6.52 light-years.</div>
 <details><summary>Optional: where the parsec formula comes from</summary><div><p>By definition of the parsec, 1 pc = 1 AU / tan(1 arcsecond). For very small angles this is approximately 206,265 AU. A star's parallax scales inversely with its distance, so d(pc) = 1 / p(arcsec) is the standard small-angle relation.</p><p>“Parsec” is a shortening of <em>parallax of one arcsecond</em>. It is a <strong>distance</strong>, not a unit of time.</p></div></details>
 <div class="buttons"><button class="action back">← Geometry</button><button class="primary next">Test the inverse relationship →</button></div></section>
@@ -107,5 +120,34 @@ if(!prior.includes(data.a08.reviewTarget))chooseReview();
 function mountReview(){let k=data.a08.reviewTarget,r=reviews[k];$('reviewTitle').innerHTML='<strong>Selected: '+k.toUpperCase()+' — '+r.title+'</strong><p>Retrieve the central relation before answering.</p>';let div=$('reviewQuestion');div.replaceChildren();let h=document.createElement('strong');h.textContent=r.q;div.append(h);r.o.forEach((v,i)=>{let l=document.createElement('label'),input=document.createElement('input');input.type='radio';input.name='review';input.value=i;l.append(input,document.createTextNode(' '+v));div.append(l)})}mountReview();
 $('gradeReview').onclick=()=>{let k=data.a08.reviewTarget,r=reviews[k],choice=document.querySelector('input[name="review"]:checked');if(!choice){$('reviewFeedback').textContent='Choose an answer first.';return}let good=+choice.value===r.a,score=good?100:0,time=new Date().toISOString();data.a08.reviewAttempts.push({module:k,score,time,kind:'retrieval'});data[k].externalReviews.push({source:'A08',score,time});save();stats();$('reviewFeedback').innerHTML='<div class="note">'+(good?'Correct. ':'Not yet. ')+r.why+' Review recorded for '+k.toUpperCase()+'.</div>';chooseReview();};
 $('restart').onclick=()=>go(0);draw();stats();go(0);
+})();
+</script><script id="a08-triangle-script">
+(()=>{'use strict';const $=id=>document.getElementById(id),svg=$('triSvg'),distance=$('triDist'),par=$('par'),out=$('triDistOut'),read=$('triValues'),toggle=$('triShowTrig');if(!svg||!distance||!par)return;
+const NS='http://www.w3.org/2000/svg',AU_PER_PC=648000/Math.PI,AS_PER_RAD=648000/Math.PI;
+function el(name,attrs,parent=svg){const n=document.createElementNS(NS,name);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));parent.append(n);return n}
+function text(x,y,value,color='#d5e7f0',size=15,anchor='middle'){const n=el('text',{x,y,fill:color,'font-size':size,'text-anchor':anchor,'font-family':'Segoe UI,system-ui,sans-serif'});n.textContent=value;return n}
+function paint(){const pArcsec=+par.value,dPc=1/pArcsec,dAu=dPc*AU_PER_PC,pRad=Math.atan(1/dAu),hyp=Math.hypot(dAu,1),sine=1/hyp,cosine=dAu/hyp,tangent=1/dAu;
+distance.value=dPc.toFixed(2);out.textContent=dPc.toFixed(2)+' pc';svg.replaceChildren();
+const star={x:275,y:43},sun={x:275,y:337},earth={x:427,y:337};
+el('rect',{x:8,y:9,width:524,height:392,rx:10,fill:'#0d253a'});
+el('line',{x1:star.x,y1:star.y,x2:sun.x,y2:sun.y,stroke:'#7bb9f1','stroke-width':4});
+el('line',{x1:sun.x,y1:sun.y,x2:earth.x,y2:earth.y,stroke:'#f0ce86','stroke-width':4});
+el('line',{x1:earth.x,y1:earth.y,x2:star.x,y2:star.y,stroke:'#8be5c9','stroke-width':4});
+el('path',{d:'M 275 320 L 293 320 L 293 337',fill:'none',stroke:'#e8eff5','stroke-width':2});
+el('path',{d:'M 275 105 A 62 62 0 0 1 303 98',fill:'none',stroke:'#e8b2f0','stroke-width':3});
+el('circle',{cx:star.x,cy:star.y,r:7,fill:'#8be5c9'});el('circle',{cx:sun.x,cy:sun.y,r:12,fill:'#f0ce86'});el('circle',{cx:earth.x,cy:earth.y,r:9,fill:'#7bb9f1'});
+text(275,28,'Star','#8be5c9',16);text(275,366,'Sun','#f0ce86',16);text(442,362,'Earth','#7bb9f1',16);
+text(244,193,'d = '+dPc.toFixed(2)+' pc','#7bb9f1',15,'end');
+text(350,325,'b = 1 AU','#f0ce86',15);
+text(386,175,'r (sightline)','#8be5c9',14);
+text(315,85,'p = '+pArcsec.toFixed(3)+'″','#e8b2f0',15,'start');
+if(toggle.checked){text(35,67,'sin p = b / r','#dbe8f0',15,'start');text(35,92,'cos p = d / r','#dbe8f0',15,'start');text(35,117,'tan p = b / d','#dbe8f0',15,'start');}
+text(270,391,'Right angle at Sun · p is angle at Star','#bdcbd8',12);
+const pApprox=1/dAu,pExactArc=pRad*AS_PER_RAD,err=Math.abs(pApprox-pRad)/pRad*100;
+read.innerHTML='<strong>Distance:</strong> '+dPc.toFixed(2)+' pc = '+dAu.toLocaleString(undefined,{maximumFractionDigits:0})+' AU<br><strong>Opposite / adjacent:</strong> b/d = '+tangent.toExponential(6)+'<br><strong>sin p:</strong> '+sine.toExponential(6)+' · <strong>cos p:</strong> '+cosine.toFixed(12)+'<br><strong>tan p:</strong> '+tangent.toExponential(6)+'<br><strong>Exact angle:</strong> '+pExactArc.toFixed(6)+'″ · <strong>Small-angle:</strong> '+(pApprox*AS_PER_RAD).toFixed(6)+'″<br><strong>Approximation relative error:</strong> '+err.toExponential(2)+'%.<br><strong>Six-month maximum shift:</strong> ≈ '+(2*pArcsec).toFixed(3)+'″ = 2p.';
+}
+distance.addEventListener('input',()=>{par.value=(1/+distance.value).toFixed(5);par.dispatchEvent(new Event('input',{bubbles:true}));paint()});
+par.addEventListener('input',paint);toggle.addEventListener('change',paint);document.querySelectorAll('#nav button,.next,.back').forEach(b=>b.addEventListener('click',()=>requestAnimationFrame(paint)));
+paint();
 })();
 </script></body></html>
