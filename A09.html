@@ -123,7 +123,7 @@ function render(){[render1,render2,render3,render4,render5][current]()}
 function bind(prefix,ids){ids.forEach(id=>$(prefix+id).addEventListener('input',render));}
 bind('s1',['time','mu','par','speed','showPar','showMu']);bind('s2',['d','mu','time','speed']);bind('s3',['vt','vr','time','speed']);bind('s4',['mu','d','speed']);bind('s5',['d','mu','time']);
 function reset(id,v){$(id).value=v}
-$('s1reset').onclick=()=>{reset('s1time',0);render()};$('s2reset').onclick=()=>{reset('s2time',0);render()};$('s3reset').onclick=()=>{reset('s3time',0);render()};$('s4reset').onclick=()=>{reset('s4mu',.5);reset('s4d',20);render()};$('s5reset').onclick=()=>{reset('s5time',0);render()};
+$('s1reset').onclick=()=>{reset('s1time',0);animationPosition['s1']=0;render()};$('s2reset').onclick=()=>{reset('s2time',0);animationPosition['s2']=0;render()};$('s3reset').onclick=()=>{reset('s3time',0);animationPosition['s3']=0;render()};$('s4reset').onclick=()=>{reset('s4mu',.5);reset('s4d',20);animationPosition.s4=.5;render()};$('s5reset').onclick=()=>{reset('s5time',0);animationPosition['s5']=0;render()};
 const playIds=['s1','s2','s3','s4','s5'];
 // Keep a continuous, floating-point playhead separate from range input step rounding.
 // Otherwise a sub-step movement rounds to zero on every frame at slow speeds.
