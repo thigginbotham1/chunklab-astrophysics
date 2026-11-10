@@ -43,7 +43,7 @@
 <section class="step">
 <div class="tag">4 · REPRESENTATIONS</div><h2>Same motion, different mathematical viewpoints</h2>
 <p>Change the inputs. The star's transverse speed should agree in the geometry, numerical conversion, and graph, even though each representation emphasizes a different relationship.</p>
-<div class="two"><div class="panel"><div class="controls"><label>Proper motion <span class="read" id="s4muOut"></span><input id="s4mu" type="range" min=".05" max="2" step=".05" value=".5"></label><label>Distance <span class="read" id="s4dOut"></span><input id="s4d" type="range" min="1" max="100" step="1" value="20"></label><label>Auto-sweep speed <span class="read" id="s4speedOut">1×</span><input id="s4speed" type="range" min=".25" max="3" step=".25" value="1"></label></div><div class="chips"><button class="action" id="s4play">▶ Auto-sweep μ</button><button class="action" id="s4reset">Reset</button></div>
+<div class="two"><div class="panel"><div class="controls"><label>Proper motion <span class="read" id="s4muOut"></span><input id="s4mu" type="range" min=".05" max="2" step=".05" value=".5"></label><label>Distance <span class="read" id="s4dOut"></span><input id="s4d" type="range" min="1" max="100" step="1" value="20"></label><label>Elapsed time <span class="read" id="s4timeOut">10 yr</span><input id="s4time" type="range" min="0" max="20" step=".1" value="10"></label><label>Auto-sweep speed <span class="read" id="s4speedOut">1×</span><input id="s4speed" type="range" min=".25" max="3" step=".25" value="1"></label></div><div class="chips"><button class="action" id="s4play">▶ Auto-sweep μ</button><button class="action" id="s4reset">Reset</button></div>
 <div class="formula">v<sub>t</sub> = 4.74047 × <span id="s4muVal"></span> × <span id="s4dVal"></span> = <span class="read" id="s4vt"></span></div>
 <p class="small">Select a perspective. All five use the same input values and update immediately.</p><div class="chips" id="tabs4"></div><div class="note" id="s4explain"></div></div><div class="viz"><strong id="s4graphicTitle">Graphical view</strong><svg id="s4svg" viewBox="0 0 600 340" aria-label="Interactive mathematical and physical representation of transverse stellar motion"></svg><p class="small" id="s4caption"></p></div></div>
 <details><summary>Optional: right ascension and declination components</summary><div>On the celestial sphere, μ<sub>α*</sub> = (dα/dt) cos δ and μ<sub>δ</sub> = dδ/dt. The total proper motion is μ = √(μ<sub>α*</sub>² + μ<sub>δ</sub>²). The cosine factor converts an RA coordinate rate into angular separation on the sky. Use consistent angle and time units.</div></details>
@@ -104,14 +104,33 @@ s+=label(345,40,'Radial: '+fmt(vr,0)+' km/s','#ecb568',15)+label(345,62,'Tangent
 let fx=cx+vr*t*.095,fy=cy-vt*t*.095;s+=circ(fx,fy,7,'#fff2ba')+label(30,315,'Yellow: position after scaled time '+fmt(t,1),'#f5ddab',13);$('s3svg').innerHTML=s;
 }
 const views4=[
-['Physical','See one fixed proper motion at two distances. A more distant star must move farther sideways to subtend the same angle.','Illustration not to scale.'],
+['Physical','The two stars have the same angular proper motion but different distances. Move the time or μ slider: both positions update, while the farther star travels twice as far in AU.','Angles and physical displacement are exaggerated for visibility; the numbers use Δs(AU) ≈ μ(arcsec/yr) × Δt(yr) × d(pc).'],
 ['Geometric','A tiny angular change multiplied by distance gives transverse displacement. The angle here is exaggerated for clarity.','One observer, two stars at different distances.'],
 ['Graphical','At fixed distance, transverse speed depends linearly on angular proper motion. The green dot is the current measurement.','Horizontal: μ (arcsec/year); vertical: vₜ (km/s).'],
 ['Algebraic','The conversion constant bridges arcsec/year × parsecs and km/s. Watch all three numerical factors update together.','The numerical equation is repeated geometrically.'],
 ['Measurement','Repeated positions create an angular drift. Distance converts that measured angular rate into a physical speed.','The plotted time series is linear proper motion only.']
 ];
-function render4(){let mu=num('s4mu'),d=num('s4d'),vt=C*mu*d;syncOutput('s4muOut','s4mu','″/yr');syncOutput('s4dOut','s4d',' pc',0);syncOutput('s4speedOut','s4speed','×');value('s4muVal',fmt(mu));value('s4dVal',fmt(d,0));value('s4vt',fmt(vt)+' km/s');value('s4explain',views4[view][1]);value('s4graphicTitle',views4[view][0]+' representation');value('s4caption',views4[view][2]);
-let s=base();if(view===0){s+=circ(75,165,8,'#7bb6ef');for(let i=0;i<2;i++){let x=255+i*225;let yy=95+i*70;s+=line(75,165,x,yy,'#cfb373',2)+line(75,165,x,yy+28,'#8099ad',1,'4 4')+circ(x,yy,7,'#8ce6ca')+arrow(x,yy,x,yy+28,'#f0bc75')+label(x-35,yy-18,(i?fmt(d*2,0):fmt(d,0))+' pc','#c4dcea',13)}s+=label(27,310,'Same angular drift; transverse distance scales with d','#e2c99c',14)}
+function render4(){let mu=num('s4mu'),d=num('s4d'),t=num('s4time'),vt=C*mu*d;syncOutput('s4timeOut','s4time',' yr',1);syncOutput('s4muOut','s4mu','″/yr');syncOutput('s4dOut','s4d',' pc',0);syncOutput('s4speedOut','s4speed','×');value('s4muVal',fmt(mu));value('s4dVal',fmt(d,0));value('s4vt',fmt(vt)+' km/s');value('s4explain',views4[view][1]);value('s4graphicTitle',views4[view][0]+' representation');value('s4caption',views4[view][2]);
+let s=base();if(view===0){
+  // A 10-year, exaggerated, two-distance comparison sharing one angular proper motion.
+  // Both stars shift transversely with μ × elapsed time; the farther star travels twice as far.
+  const baseline=205,originX=76,starXs=[285,505],distances=[d,2*d];
+  const angular=mu*t;
+  const drawScale=3.4,shiftNear=angular*drawScale,shiftFar=angular*drawScale*2;
+  s+=circ(originX,baseline,8,'#7bb6ef')+label(26,baseline+29,'Observer','#a9cbe3',13);
+  starXs.forEach((x,i)=>{
+    const shift=i?shiftFar:shiftNear, y=baseline-shift;
+    s+=line(originX,baseline,x,baseline,'#7c9aab',1,'5 5');
+    s+=line(originX,baseline,x,y,'#f0c078',2);
+    s+=line(x,baseline,x,y,'#8ce6ca',3);
+    s+=circ(x,baseline,5,'#7d94aa')+circ(x,y,8,'#8ce6ca');
+    s+=label(x-23,baseline+24,fmt(distances[i],0)+' pc','#d0e5f2',14);
+    s+=label(x-35,Math.max(18,y-14),fmt(angular*distances[i],1)+' AU','#b1efd9',14);
+  });
+  s+=label(26,35,'Elapsed: '+fmt(t,1)+' yr  ·  Δθ = μt = '+fmt(angular,2)+'″','#ffdcab',16);
+  s+=label(26,316,'Cyan: transverse travel; dashed: starting line of sight','#d9e8f3',13);
+  s+=label(26,336,'Slide μ or elapsed time; both stars move, farther one twice as far','#d9e8f3',12);
+}
 else if(view===1){s+=circ(65,260,7,'#7bb6ef')+line(65,260,505,155,'#b8c6da',1,'4 4')+line(65,260,505,75,'#e8ba79',2)+line(505,155,505,75,'#8ce6ca',3)+circ(505,155,6,'#a3d2ef')+circ(505,75,7,'#8ce6ca')+label(95,250,'μ = '+fmt(mu)+'″/yr','#e8ba79',16)+label(285,293,'d = '+fmt(d,0)+' pc','#b4cce2',16)+label(405,50,'vₜ = '+fmt(vt,1)+' km/s','#8ce6ca',14)}
 else if(view===2){s+=line(72,269,555,269,'#b3d4e5',2)+line(72,269,72,28,'#b3d4e5',2);let ymax=C*2*d*1.1;let yfn=m=>269-220*(C*m*d)/ymax; s+=line(72,yfn(0),535,yfn(2),'#e9bd77',3)+circ(72+463*mu/2,yfn(mu),8,'#8ce6ca')+label(220,316,'μ (arcsec/year) →','#e1eaf0',14)+label(80,23,'vₜ (km/s)','#e1eaf0',14)+label(320,55,'('+fmt(mu)+'″/yr, '+fmt(vt,1)+' km/s)','#8ce6ca',14)}
 else if(view===3){s+=label(55,64,'Angular rate','#b7d2e8',18)+label(55,105,fmt(mu)+' arcsec/year','#8ce6ca',23)+label(55,160,'× '+fmt(d,0)+' parsecs','#e9bd77',22)+label(55,211,'× 4.74047 (unit conversion)','#d7bfff',19)+line(55,229,530,229,'#61778c',2)+label(55,273,'= '+fmt(vt)+' km/s','#a9f2d7',29)}
@@ -121,9 +140,9 @@ $('s4svg').innerHTML=s;
 function render5(){let d=num('s5d'),mu=num('s5mu'),t=num('s5time');syncOutput('s5dOut','s5d',' pc',0);syncOutput('s5muOut','s5mu','″/yr');syncOutput('s5timeOut','s5time',' yr',1);value('s5vt',fmt(C*mu*d,2)+' km/s');let s=base();s+=line(65,235,550,235,'#90abc0',1,'4 5')+line(65,60,65,235,'#90abc0',2);let p0x=90,p0y=215,ex=90+t*36,ey=215-t*mu*11;s+=line(p0x,p0y,ex,ey,'#e8bb77',3)+circ(ex,ey,8,'#8ce6ca')+label(85,33,'Observed angular drift = '+fmt(t*mu,2)+'″','#e7d8b3',15)+label(85,55,'Inferred transverse speed = '+fmt(C*mu*d,2)+' km/s','#8ce6ca',15)+label(82,292,'Elapsed time (years) →','#cddde9',14);$('s5svg').innerHTML=s}
 function render(){[render1,render2,render3,render4,render5][current]()}
 function bind(prefix,ids){ids.forEach(id=>$(prefix+id).addEventListener('input',render));}
-bind('s1',['time','mu','par','speed','showPar','showMu']);bind('s2',['d','mu','time','speed']);bind('s3',['vt','vr','time','speed']);bind('s4',['mu','d','speed']);bind('s5',['d','mu','time']);
+bind('s1',['time','mu','par','speed','showPar','showMu']);bind('s2',['d','mu','time','speed']);bind('s3',['vt','vr','time','speed']);bind('s4',['mu','d','time','speed']);bind('s5',['d','mu','time']);
 function reset(id,v){$(id).value=v}
-$('s1reset').onclick=()=>{reset('s1time',0);animationPosition['s1']=0;render()};$('s2reset').onclick=()=>{reset('s2time',0);animationPosition['s2']=0;render()};$('s3reset').onclick=()=>{reset('s3time',0);animationPosition['s3']=0;render()};$('s4reset').onclick=()=>{reset('s4mu',.5);reset('s4d',20);animationPosition.s4=.5;render()};$('s5reset').onclick=()=>{reset('s5time',0);animationPosition['s5']=0;render()};
+$('s1reset').onclick=()=>{reset('s1time',0);animationPosition['s1']=0;render()};$('s2reset').onclick=()=>{reset('s2time',0);animationPosition['s2']=0;render()};$('s3reset').onclick=()=>{reset('s3time',0);animationPosition['s3']=0;render()};$('s4reset').onclick=()=>{reset('s4mu',.5);reset('s4d',20);reset('s4time',10);animationPosition.s4=.5;render()};$('s5reset').onclick=()=>{reset('s5time',0);animationPosition['s5']=0;render()};
 const playIds=['s1','s2','s3','s4','s5'];
 // Keep a continuous, floating-point playhead separate from range input step rounding.
 // Otherwise a sub-step movement rounds to zero on every frame at slow speeds.
