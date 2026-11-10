@@ -74,7 +74,8 @@ function label(x,y,s,color='#d5e8f5',size=14){return '<text x="'+x+'" y="'+y+'" 
 function arrow(x1,y1,x2,y2,color){let a=Math.atan2(y2-y1,x2-x1);return line(x1,y1,x2,y2,color,3)+line(x2,y2,x2-11*Math.cos(a-.5),y2-11*Math.sin(a-.5),color,3)+line(x2,y2,x2-11*Math.cos(a+.5),y2-11*Math.sin(a+.5),color,3)}
 function base(){return '<rect width="600" height="340" rx="10" fill="#0c2236"/>'+line(30,300,570,300,'#43647a',1)}
 function syncOutput(id,input,unit,k=2){value(id,fmt(num(input),k)+unit)}
-function stop(){Object.keys(playing).forEach(k=>playing[k]=false);['s1play','s2play','s3play','s4play','s5play'].forEach(id=>value(id,id==='s4play'?'▶ Auto-sweep μ':'▶ Play'))}
+let animationGeneration=0;const animationPosition={};
+function stop(){animationGeneration++;Object.keys(playing).forEach(k=>playing[k]=false);['s1play','s2play','s3play','s4play','s5play'].forEach(id=>value(id,id==='s4play'?'▶ Auto-sweep μ':'▶ Play'))}
 function go(n){stop();current=Math.max(0,Math.min(steps.length-1,n));steps.forEach((s,i)=>s.classList.toggle('active',i===current));[...nav.children].forEach((b,i)=>b.classList.toggle('active',i===current));value('page',(current+1)+' / '+steps.length);$('prev').disabled=current===0;$('next').textContent=current===4?'Course home →':'Next →';try{localStorage.setItem(root+'_page',String(current))}catch(e){}window.scrollTo(0,0);render()}
 names.forEach((name,i)=>{let b=document.createElement('button');b.textContent=(i+1)+'. '+name;b.addEventListener('click',()=>go(i));nav.append(b)});
 $('prev').onclick=()=>go(current-1);$('next').onclick=()=>{if(current===4)location.href='index.html';else go(current+1)};
@@ -123,8 +124,36 @@ function bind(prefix,ids){ids.forEach(id=>$(prefix+id).addEventListener('input',
 bind('s1',['time','mu','par','speed','showPar','showMu']);bind('s2',['d','mu','time','speed']);bind('s3',['vt','vr','time','speed']);bind('s4',['mu','d','speed']);bind('s5',['d','mu','time']);
 function reset(id,v){$(id).value=v}
 $('s1reset').onclick=()=>{reset('s1time',0);render()};$('s2reset').onclick=()=>{reset('s2time',0);render()};$('s3reset').onclick=()=>{reset('s3time',0);render()};$('s4reset').onclick=()=>{reset('s4mu',.5);reset('s4d',20);render()};$('s5reset').onclick=()=>{reset('s5time',0);render()};
-const playIds=['s1','s2','s3','s4','s5'];playIds.forEach(id=>{$(id+'play').onclick=()=>{let already=playing[id];stop();if(!already){playing[id]=true;value(id+'play','❚❚ Pause');last=performance.now();requestAnimationFrame(tick)}}});
-function tick(now){let dt=Math.min(.07,Math.max(0,(now-last)/1000));last=now;let active=Object.keys(playing).find(k=>playing[k]);if(!active)return;let control=active==='s4'?'mu':'time',el=$(active+control),max=+el.max,min=+el.min,speed=num(active+'speed'),step=(active==='s4'?.22:1.3)*dt*speed;let next=+el.value+step;if(next>max)next=min+(next-max);el.value=next;render();requestAnimationFrame(tick)}
+const playIds=['s1','s2','s3','s4','s5'];
+// Keep a continuous, floating-point playhead separate from range input step rounding.
+// Otherwise a sub-step movement rounds to zero on every frame at slow speeds.
+playIds.forEach(id=>{
+  const control=id==='s4'?'mu':'time';
+  $(id+control).addEventListener('input',()=>{animationPosition[id]=+$(id+control).value});
+  $(id+'play').onclick=()=>{
+    const already=playing[id];stop();
+    if(!already){
+      playing[id]=true;animationPosition[id]=+$(id+control).value;
+      value(id+'play','❚❚ Pause');last=performance.now();
+      const generation=animationGeneration;
+      requestAnimationFrame(now=>tick(now,generation));
+    }
+  };
+});
+function tick(now,generation){
+  if(generation!==animationGeneration)return;
+  const dt=Math.min(.07,Math.max(0,(now-last)/1000));last=now;
+  const active=Object.keys(playing).find(k=>playing[k]);if(!active)return;
+  const control=active==='s4'?'mu':'time',el=$(active+control);
+  const max=+el.max,min=+el.min,span=max-min;
+  const speedControl=$(active+'speed'),speed=speedControl?+speedControl.value:1;
+  const rate=active==='s4'?.22:1.3;
+  let next=(animationPosition[active]??+el.value)+rate*dt*speed;
+  if(next>max)next=min+((next-min)%span);
+  animationPosition[active]=next;
+  el.value=String(next);render();
+  requestAnimationFrame(t=>tick(t,generation));
+}
 views4.forEach((v,i)=>{let b=document.createElement('button');b.className='action';b.textContent=v[0];b.onclick=()=>{view=i;[...$('tabs4').children].forEach((x,j)=>x.style.borderColor=i===j?'#8ce6ca':'#5b8d9a');render()};$('tabs4').append(b)});
 const keys=['q1','q2','q3','q4'],answers=['b','b','a','b'];
 function updateScore(pct){value('score',pct+'%');$('meter').style.width=pct+'%'}
