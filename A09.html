@@ -116,7 +116,7 @@ let s=base();if(view===0){
   // Both stars shift transversely with μ × elapsed time; the farther star travels twice as far.
   const baseline=205,originX=76,starXs=[285,505],distances=[d,2*d];
   const angular=mu*t;
-  const drawScale=3.4,shiftNear=angular*drawScale,shiftFar=angular*drawScale*2;
+  const drawScale=2.0,shiftNear=angular*drawScale,shiftFar=angular*drawScale*2;
   s+=circ(originX,baseline,8,'#7bb6ef')+label(26,baseline+29,'Observer','#a9cbe3',13);
   starXs.forEach((x,i)=>{
     const shift=i?shiftFar:shiftNear, y=baseline-shift;
