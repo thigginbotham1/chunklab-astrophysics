@@ -17,7 +17,7 @@
 'use strict';
 const $=id=>document.getElementById(id), AU=1.495978707e11, SOL=3.828e26, SIGMA=5.670374419e-8, TAU=Math.PI*2;
 const sections=[...document.querySelectorAll('.step')], labels=['Experience','Geometry & units','Stellar physics','Magnitude scale','Apply & retrieve'];
-let current=0,playing=false,last=0,raf=0;
+let current=0,playing=false,last=0,raf=0,sweepDistance=3;
 const svg=(id,body)=>$(id).innerHTML=body;
 const n=(id)=>Number($(id).value);
 const fmt=(x,d=2)=>Number(x).toLocaleString('en-US',{maximumFractionDigits:d});
@@ -35,8 +35,8 @@ function render5(){let d=n('d5'),l=n('l5'),f=flux(l,d),ratio=l/d**2;$('d5o').tex
 let renderers=[render1,render2,render3,render4,render5];let ids=[['d1','l1','sp1'],['l2','d2'],['r3','t3'],['f4','m4'],['d5','l5']];
 ids.forEach((group,i)=>group.forEach(id=>$(id).addEventListener('input',()=>renderers[i]())));
 function stop(){playing=false;cancelAnimationFrame(raf);$('play1').textContent='▶ Sweep distance'}
-function animate(ts){if(!playing)return;if(last){let d=n('d1')+((ts-last)/1000)*n('sp1');if(d>10)d=1;$('d1').value=d;render1()}last=ts;raf=requestAnimationFrame(animate)}
-$('play1').onclick=()=>{if(playing){stop();return}playing=true;last=0;$('play1').textContent='Ⅱ Pause';raf=requestAnimationFrame(animate)};
+function animate(ts){if(!playing)return;if(last){const dt=Math.min((ts-last)/1000,.1);sweepDistance+=dt*n('sp1');if(sweepDistance>10)sweepDistance=1+(sweepDistance-1)%9;$('d1').value=sweepDistance;render1()}last=ts;raf=requestAnimationFrame(animate)}
+$('play1').onclick=()=>{if(playing){stop();return}sweepDistance=n('d1');playing=true;last=0;$('play1').textContent='Ⅱ Pause';raf=requestAnimationFrame(animate)};
 $('reset1').onclick=()=>{stop();$('d1').value=3;$('l1').value=1;$('sp1').value=1;render1()};
 const nav=$('nav');labels.forEach((label,i)=>{let b=document.createElement('button');b.textContent=(i+1)+'. '+label;b.onclick=()=>show(i);nav.appendChild(b)});
 function show(i){stop();current=Math.max(0,Math.min(sections.length-1,i));sections.forEach((s,j)=>s.classList.toggle('active',j===current));[...nav.children].forEach((b,j)=>b.classList.toggle('active',j===current));$('prev').disabled=current===0;$('next').textContent=current===sections.length-1?'Back to beginning ↺':'Next section →';$('position').textContent='Section '+(current+1)+' of '+sections.length;renderers[current]();window.scrollTo({top:0,behavior:'instant'})}
