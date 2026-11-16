@@ -22,3 +22,10 @@ Replace the misleading rotation drawing in the first section with interactive ob
 
 ## Working process
 Commit the original lesson files to this repository as the canonical source. Make future course updates here, and distribute a Windows ZIP for offline use.
+
+## Celestial mechanics sequence (Nov 16, 2026)
+- **A09 — Elliptical Orbits: ACCEPTED.** Canonical lesson file: `A09-elliptical-review.html` (filename retained to preserve existing links). Interactive Kepler-law modes, live geometry, derivations, Mars example, conic trajectories.
+- **A10 — Newtonian Mechanics:** planned.
+- **A11 — Kepler's Laws Derived:** planned.
+- **A12 — The Virial Theorem:** planned.
+- Existing A09–A11 files are legacy lessons and must be renumbered without losing content or saved progress; the new A09 lesson uses a distinct filename and storage key to avoid collisions.
