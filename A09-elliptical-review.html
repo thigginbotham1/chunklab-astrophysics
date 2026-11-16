@@ -25,7 +25,7 @@ function path(points,color='#83e5ca',width=2.5,fill='none'){return '<path d="'+p
 function ellipsePoints(a,e,scale=1,ox=260,oy=170){let b=a*Math.sqrt(1-e*e),s='';for(let i=0;i<=360;i++){let u=rad(i),x=ox+scale*a*Math.cos(u),y=oy-scale*b*Math.sin(u);s+=(i?'L':'M')+n(x,2)+' '+n(y,2)+' '}return s+'Z'}
 function orbit(a,e,phase,opts={}){let scale=opts.scale||25,ox=opts.ox||260,oy=opts.oy||170,c=a*e,b=a*Math.sqrt(1-e*e),focus=ox+scale*c;let u=phase*2*Math.PI,x=ox+scale*a*Math.cos(u),y=oy-scale*b*Math.sin(u);let s=path(ellipsePoints(a,e,scale,ox,oy))+line(ox-scale*a,oy,ox+scale*a,oy,'#49677d','4 5')+dot(focus,oy,'#ffd26b',7)+dot(x,y,'#8fe9ff',6)+line(focus,oy,x,y,'#eabf74')+label(focus+10,oy+20,'F');return {s,x,y,focus,ox,oy,scale,b,c}}
 function phaseToEccentric(M,e){let E=M;for(let k=0;k<12;k++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));return E}
-function sector(a,e,start,fraction,scale=25,ox=260,oy=170){let pts='',steps=80,b=a*Math.sqrt(1-e*e),f=ox+scale*a*e;for(let j=0;j<=steps;j++){let M=(start+fraction*j/steps)*Math.PI*2,E=phaseToEccentric(M,e),x=ox+scale*a*Math.cos(E),y=oy-scale*b*Math.sin(E);pts+=(j?'L':'M')+n(x,2)+' '+n(y,2)+' '}return 'M'+f+' '+oy+' '+pts+'Z'}
+function sector(a,e,start,fraction,scale=25,ox=260,oy=170){let pts='',steps=80,b=a*Math.sqrt(1-e*e),f=ox+scale*a*e;for(let j=0;j<=steps;j++){let M=(start+fraction*j/steps)*Math.PI*2,E=phaseToEccentric(M,e),x=ox+scale*a*Math.cos(E),y=oy-scale*b*Math.sin(E);pts+=(j?'L':'M')+n(x,2)+' '+n(y,2)+' '}return 'M'+f+' '+oy+' L'+pts.slice(1)+'Z'}
 let playing1=false,lastFrame1=null,frameHandle1=null;
 function stop1(){playing1=false;lastFrame1=null;if(frameHandle1!==null)cancelAnimationFrame(frameHandle1);frameHandle1=null;if($('play1'))$('play1').textContent='▶ Play'}
 function tick1(ts){if(!playing1||page!==0){stop1();return}if(lastFrame1!==null){let dt=Math.min(.1,(ts-lastFrame1)/1000),speed=val('speed1');$('t1').value=(val('t1')+dt*speed/12)%1;render()}lastFrame1=ts;frameHandle1=requestAnimationFrame(tick1)}
@@ -52,13 +52,31 @@ s+=label(midRP.x-sign*vy/rpn*15-35,midRP.y+sign*vx/rpn*15+20,'r′ = '+n(rPrime,
 s+=label(center+20,aY,'a = '+n(a,2)+' AU','#8fd4ff');
 s+=label(12,28,'r + r′ = '+n(r+rPrime,2)+' AU = 2a');
 }
-if(law==='2'){s=path(sector(a,e,f,.12,scale),'#e0b966',1,'#e0b96666')+path(sector(a,e,(f+.5)%1,.12,scale),'#8fb9ef',1,'#8fb9ef55')+s+label(12,30,'Two 12%-period intervals → equal areas');}
+if(law==='2'){
+// One moving sector: the leading radius ends at the planet and the trailing radius
+// ends where the planet was exactly one time interval earlier.
+let fraction=1/12,previous=f-fraction,prevE=phaseToEccentric(previous*2*Math.PI,e);
+let px=center+scale*a*Math.cos(prevE),py=170-scale*o.b*Math.sin(prevE);
+s=path(sector(a,e,previous,fraction,scale),'#e5b76a',1.6,'#e5b76a55')+s;
+s+=line(sun,170,px,py,'#f5a86e');
+s+=dot(px,py,'#f5a86e',4);
+s+=label(12,26,'Each tick = P / 12; shaded area = A / 12');
+s+=label(12,47,'Orange radius: previous position  •  Gold radius: now');
+for(let k=0;k<12;k++){
+let E=phaseToEccentric(k*Math.PI/6,e);
+let x=center+scale*a*Math.cos(E),y=170-scale*o.b*Math.sin(E);
+let dx=x-center,dy=y-170,len=Math.hypot(dx,dy)||1;
+let nx=dx/len,ny=dy/len;
+s+=line(x-4*nx,y-4*ny,x+5*nx,y+5*ny,'#f1f6ff');
+s+=dot(x,y,'#f1f6ff',2.3);
+}
+}
 if(law==='3'){s+=label(12,30,'P² = a³ (solar mass; years and AU)');s+=line(center-a*scale,220,center+a*scale,220,'#8fd4ff')+label(center-54,241,'2a = '+n(2*a,2)+' AU');}
 svgs[0].innerHTML=s;
 let P=Math.sqrt(a*a*a);
-txt('e1v',n(e,2));txt('a1v',n(a,2)+' AU');txt('t1v',n(f,3)+' P');txt('speed1v',n(val('speed1'),1)+'×');txt('a1out',n(a,2)+' AU');txt('p1out',n(P,3)+' yr');txt('area1',law==='2'?'12% each':'—');txt('r1',n(a*(1-e*Math.cos(u)),3)+' AU');
+txt('e1v',n(e,2));txt('a1v',n(a,2)+' AU');txt('t1v',n(f,3)+' P');txt('speed1v',n(val('speed1'),1)+'×');txt('a1out',n(a,2)+' AU');txt('p1out',n(P,3)+' yr');txt('area1',law==='2'?'8.33% of total':'—');txt('r1',n(a*(1-e*Math.cos(u)),3)+' AU');
 txt('formula1',law==='1'?'r + r′ = 2a':law==='2'?'ΔA / A = Δt / P':'P² = a³');
-txt('lawDescription1',law==='1'?'First law: the planet follows an ellipse with the Sun at one focus. Adjust eccentricity to move the focus away from the center.':law==='2'?'Second law: each colored region is swept during 12% of the orbital period. Compare the narrow and wide sectors as the planet moves.':'Third law: changing the semimajor axis a changes the orbital period P. Adjust eccentricity independently to see that P remains fixed at the same a.');
+txt('lawDescription1',law==='1'?'First law: the planet follows an ellipse with the Sun at one focus. Adjust eccentricity to move the focus away from the center.':law==='2'?'Second law: the orange line marks the planet’s position one-twelfth of an orbit ago; the gold line points to its current position. The wedge between them always contains one-twelfth of the ellipse’s area. Twelve white ticks mark equal time intervals, not equal distances.':'Third law: changing the semimajor axis a changes the orbital period P. Adjust eccentricity independently to see that P remains fixed at the same a.');
 }
 if(page===1){e=val('e2');u=rad(val('t2'));o=orbit(5,e,u/(2*Math.PI));let fx=o.ox-o.c*o.scale;let r1=Math.hypot(o.x-o.focus,o.y-o.oy)/o.scale,r2=Math.hypot(o.x-fx,o.y-o.oy)/o.scale;svgs[1].innerHTML=o.s+dot(fx,o.oy,'#ffd26b',6)+line(fx,o.oy,o.x,o.y,'#c79df9')+label(fx-17,o.oy+22,'F′')+label(15,30,'r + r′ = 2a');txt('e2v',n(e,2));txt('t2v',val('t2')+'°');txt('sum2',n(r1+r2));txt('b2',n(o.b));txt('c2',n(o.c))}
 if(page===2){e=val('e3');o=orbit(5,e,.13);let top=170-25*o.b,fx=260+25*o.c;svgs[2].innerHTML=path(ellipsePoints(5,e,25))+line(260,170,260,top,'#8dd5ff')+line(260,170,fx,170,'#eabf74')+line(260,top,fx,170,'#c79df9')+dot(fx,170)+dot(260,top,'#8dd5ff')+label(266,(top+170)/2,'b')+label((260+fx)/2,189,'ae')+label((260+fx)/2+9,(top+170)/2,'a');txt('e3v',n(e,2));txt('lhs3',n(o.b*o.b+o.c*o.c));txt('der3',['Step 1: At the top of the ellipse, the right triangle has legs b and ae, and hypotenuse a.','Step 2: Pythagoras gives a² = b² + (ae)².','Step 3: Subtract a²e²: b² = a² − a²e².','Step 4: Factor a² to obtain b² = a²(1 − e²).'][d3])}
