@@ -32,10 +32,26 @@ function tick1(ts){if(!playing1||page!==0){stop1();return}if(lastFrame1!==null){
 function render(){let e,a,o,s,u,b,c,r,f,q,th;
 if(page===0){
 e=val('e1');a=val('a1');f=val('t1');let law=$('law1').value;
-u=phaseToEccentric(f*2*Math.PI,e);let scale=125/a;
+u=phaseToEccentric(f*2*Math.PI,e);let scale=150/a;
 o=orbit(a,e,u/(2*Math.PI),{scale});let sun=o.focus,center=o.ox;
 s=o.s+dot(center,170,'#ffffff',3)+label(center+5,158,'Center');
-if(law==='1'){let other=center-a*e*scale;s+=dot(other,170,'#c79df9',5)+line(other,170,o.x,o.y,'#c79df9')+label(other-16,190,'F′')+label(12,30,'The Sun is at F, not at the center');}
+if(law==='1'){
+let other=center-a*e*scale,vertex=center+a*scale;
+let r=Math.hypot(o.x-sun,o.y-170)/scale,rPrime=Math.hypot(o.x-other,o.y-170)/scale;
+let ux=o.x-sun,uy=o.y-170,vx=o.x-other,vy=o.y-170;
+let rn=Math.hypot(ux,uy)||1,rpn=Math.hypot(vx,vy)||1;
+let midR={x:(sun+o.x)/2,y:(170+o.y)/2},midRP={x:(other+o.x)/2,y:(170+o.y)/2};
+let sign=o.y<170?1:-1;
+let aY=170+sign*24;
+s+=dot(other,170,'#c79df9',5)+line(other,170,o.x,o.y,'#c79df9');
+s+=line(center,170,vertex,170,'#8fd4ff');
+s+=dot(vertex,170,'#8fd4ff',3);
+s+=label(other-17,193,'F′')+label(sun+7,193,'F');
+s+=label(midR.x+sign*uy/rn*15-38,midR.y-sign*ux/rn*15-6,'r = '+n(r,2)+' AU','#ffd26b');
+s+=label(midRP.x-sign*vy/rpn*15-35,midRP.y+sign*vx/rpn*15+20,'r′ = '+n(rPrime,2)+' AU','#c79df9');
+s+=label(center+20,aY,'a = '+n(a,2)+' AU','#8fd4ff');
+s+=label(12,28,'r + r′ = '+n(r+rPrime,2)+' AU = 2a');
+}
 if(law==='2'){s=path(sector(a,e,f,.12,scale),'#e0b966',1,'#e0b96666')+path(sector(a,e,(f+.5)%1,.12,scale),'#8fb9ef',1,'#8fb9ef55')+s+label(12,30,'Two 12%-period intervals → equal areas');}
 if(law==='3'){s+=label(12,30,'P² = a³ (solar mass; years and AU)');s+=line(center-a*scale,220,center+a*scale,220,'#8fd4ff')+label(center-54,241,'2a = '+n(2*a,2)+' AU');}
 svgs[0].innerHTML=s;
