@@ -71,18 +71,47 @@ s+=line(x-4*nx,y-4*ny,x+5*nx,y+5*ny,'#f1f6ff');
 s+=dot(x,y,'#f1f6ff',2.3);
 }
 }
-if(law==='3'){s+=label(12,30,'P² = a³ (solar mass; years and AU)');s+=line(center-a*scale,220,center+a*scale,220,'#8fd4ff')+label(center-54,241,'2a = '+n(2*a,2)+' AU');}
+if(law==='3'){
+let left=center-a*scale,right=center+a*scale,yy=170+Math.max(32,scale*o.b+19);
+s+=label(12,30,'P² = a³ (solar mass; years and AU)');
+s+=line(left,170,left,yy+12,'#8fd4ff','4 5')+line(right,170,right,yy+12,'#8fd4ff','4 5');
+s+=line(left,yy,right,yy,'#8fd4ff');
+s+='<path d="M '+left+' '+yy+' l 12 -6 v 12 Z M '+right+' '+yy+' l -12 -6 v 12 Z" fill="#8fd4ff"/>';
+s+=label(center-52,yy-8,'2a = '+n(2*a,2)+' AU');
+s+=line(center,170,right,170,'#9cd3ff')+label(center+15,157,'a = '+n(a,2)+' AU','#9cd3ff');
+}
 svgs[0].innerHTML=s;
 let P=Math.sqrt(a*a*a);
 txt('e1v',n(e,2));txt('a1v',n(a,2)+' AU');txt('t1v',n(f,3)+' P');txt('speed1v',n(val('speed1'),1)+'×');txt('a1out',n(a,2)+' AU');txt('p1out',n(P,3)+' yr');txt('area1',law==='2'?'8.33% of total':'—');txt('r1',n(a*(1-e*Math.cos(u)),3)+' AU');
 txt('formula1',law==='1'?'r + r′ = 2a':law==='2'?'ΔA / A = Δt / P':'P² = a³');
 txt('lawDescription1',law==='1'?'First law: the planet follows an ellipse with the Sun at one focus. Adjust eccentricity to move the focus away from the center.':law==='2'?'Second law: the orange line marks the planet’s position one-twelfth of an orbit ago; the gold line points to its current position. The wedge between them always contains one-twelfth of the ellipse’s area. Twelve white ticks mark equal time intervals, not equal distances.':'Third law: changing the semimajor axis a changes the orbital period P. Adjust eccentricity independently to see that P remains fixed at the same a.');
 }
-if(page===1){e=val('e2');u=rad(val('t2'));o=orbit(5,e,u/(2*Math.PI));let fx=o.ox-o.c*o.scale;let r1=Math.hypot(o.x-o.focus,o.y-o.oy)/o.scale,r2=Math.hypot(o.x-fx,o.y-o.oy)/o.scale;svgs[1].innerHTML=o.s+dot(fx,o.oy,'#ffd26b',6)+line(fx,o.oy,o.x,o.y,'#c79df9')+label(fx-17,o.oy+22,'F′')+label(15,30,'r + r′ = 2a');txt('e2v',n(e,2));txt('t2v',val('t2')+'°');txt('sum2',n(r1+r2));txt('b2',n(o.b));txt('c2',n(o.c))}
-if(page===2){e=val('e3');o=orbit(5,e,.13);let top=170-25*o.b,fx=260+25*o.c;svgs[2].innerHTML=path(ellipsePoints(5,e,25))+line(260,170,260,top,'#8dd5ff')+line(260,170,fx,170,'#eabf74')+line(260,top,fx,170,'#c79df9')+dot(fx,170)+dot(260,top,'#8dd5ff')+label(266,(top+170)/2,'b')+label((260+fx)/2,189,'ae')+label((260+fx)/2+9,(top+170)/2,'a');txt('e3v',n(e,2));txt('lhs3',n(o.b*o.b+o.c*o.c));txt('der3',['Step 1: At the top of the ellipse, the right triangle has legs b and ae, and hypotenuse a.','Step 2: Pythagoras gives a² = b² + (ae)².','Step 3: Subtract a²e²: b² = a² − a²e².','Step 4: Factor a² to obtain b² = a²(1 − e²).'][d3])}
-if(page===3){e=val('e4');th=rad(val('t4'));r=5*(1-e*e)/(1+e*Math.cos(th));let fx=260+125*e,x=fx+25*r*Math.cos(th),y=170-25*r*Math.sin(th),other=260-125*e;svgs[3].innerHTML=path(ellipsePoints(5,e,25))+line(fx,170,x,y,'#ffd26b')+line(other,170,x,y,'#c79df9')+dot(fx,170)+dot(other,170,'#c79df9')+dot(x,y,'#8fe9ff')+label(x+8,y-8,'planet')+label(fx+8,191,'F')+label(20,30,'θ measured from perihelion');txt('e4v',n(e,2));txt('theta4',val('t4')+'°');txt('theta4b',val('t4')+'°');txt('r4',n(r));txt('der4',['Step 1: From the focal-distance definition, r + r′ = 2a, so r′ = 2a − r.','Step 2: The cosine rule for the triangle between the foci gives r′² = r² + 4a²e² + 4aer cos θ.','Step 3: Substitute r′ = 2a − r; expand and cancel r² and 4a².','Step 4: Rearrange: r(1 + e cos θ) = a(1 − e²). Divide by the bracket to obtain the polar equation.'][d4])}
-if(page===4){a=val('a5');e=val('e5');let scale=115/a;svgs[4].innerHTML=path(ellipsePoints(a,e,scale))+line(260+a*e*scale,170,260+a*scale,170,'#8de4cf')+line(260+a*e*scale,170,260-a*scale,170,'#e5b76a')+dot(260+a*e*scale,170)+dot(260+a*scale,170,'#8de4cf')+dot(260-a*scale,170,'#e5b76a')+label(285,40,'Perihelion (green), aphelion (gold)');txt('a5v',n(a,4));txt('e5v',n(e,4));txt('rp5',n(a*(1-e),4));txt('ra5',n(a*(1+e),4));txt('dr5',n(2*a*e,4));txt('ratio5',n(200*e,2)+'%')}
-if(page===5){e=val('e6');f=val('f6');o=orbit(5,e,0);svgs[5].innerHTML=path(sector(5,e,.05,f),'#e5b76a',1,'#e5b76a66')+path(ellipsePoints(5,e,25))+dot(o.focus,170)+label(20,30,'Equal time → equal swept area');txt('e6v',n(e,2));txt('f6v',n(f,2)+' P');txt('total6',n(Math.PI*5*o.b));txt('swept6',n(Math.PI*5*o.b*f))}
+if(page===1){
+e=val('e2');u=rad(val('t2'));o=orbit(5,e,u/(2*Math.PI),{scale:29});
+let fx=o.ox-o.c*o.scale,r1=Math.hypot(o.x-o.focus,o.y-o.oy)/o.scale,r2=Math.hypot(o.x-fx,o.y-o.oy)/o.scale;
+let rmidX=(o.focus+o.x)/2,rmidY=(o.oy+o.y)/2,rpmidX=(fx+o.x)/2,rpmidY=(o.oy+o.y)/2;
+svgs[1].innerHTML=o.s+dot(fx,o.oy,'#c79df9',6)+line(fx,o.oy,o.x,o.y,'#c79df9')+line(o.ox,o.oy,o.ox+5*o.scale,o.oy,'#8dd5ff')+label(fx-17,o.oy+22,'F′')+label(rmidX-28,rmidY-12,'r = '+n(r1,2),'#ffd26b')+label(rpmidX-36,rpmidY+24,'r′ = '+n(r2,2),'#c79df9')+label(o.ox+28,o.oy-10,'a = 5.00 AU','#8dd5ff')+label(15,30,'r + r′ = '+n(r1+r2,2)+' AU = 2a');
+txt('e2v',n(e,2));txt('t2v',val('t2')+'°');txt('sum2',n(r1+r2));txt('b2',n(o.b));txt('c2',n(o.c))}
+if(page===2){
+e=val('e3');o=orbit(5,e,.13,{scale:29});let top=170-29*o.b,fx=260+29*o.c;
+svgs[2].innerHTML=path(ellipsePoints(5,e,29))+line(260,170,260,top,'#8dd5ff')+line(260,170,fx,170,'#eabf74')+line(260,top,fx,170,'#c79df9')+dot(fx,170)+dot(260,top,'#8dd5ff')+label(267,(top+170)/2,'b = '+n(o.b,2)) +label((260+fx)/2,191,'ae = '+n(o.c,2))+label((260+fx)/2+8,(top+170)/2,'a = 5')+label(15,30,'a² = b² + (ae)²');
+txt('e3v',n(e,2));txt('lhs3',n(o.b*o.b+o.c*o.c));txt('der3',['Step 1: At the top of the ellipse, the right triangle has legs b and ae, and hypotenuse a.','Step 2: Pythagoras gives a² = b² + (ae)².','Step 3: Subtract a²e²: b² = a² − a²e².','Step 4: Factor a² to obtain b² = a²(1 − e²).'][d3])}
+if(page===3){
+e=val('e4');th=rad(val('t4'));r=5*(1-e*e)/(1+e*Math.cos(th));
+let scale=29,fx=260+5*scale*e,x=fx-scale*r*Math.cos(th),y=170-scale*r*Math.sin(th),other=260-5*scale*e;
+let rp=Math.hypot(x-other,y-170)/scale;
+svgs[3].innerHTML=path(ellipsePoints(5,e,scale))+line(fx,170,x,y,'#ffd26b')+line(other,170,x,y,'#c79df9')+dot(fx,170)+dot(other,170,'#c79df9')+dot(x,y,'#8fe9ff')+label(x+8,y-8,'planet')+label(fx+8,191,'F')+label(other-18,191,'F′')+label(12,30,'θ = 0° points LEFT toward perihelion')+label(12,50,'r = '+n(r,3)+' AU; r′ = '+n(rp,3)+' AU');
+txt('e4v',n(e,2));txt('theta4',val('t4')+'°');txt('theta4b',val('t4')+'°');txt('r4',n(r));
+txt('der4',['Step 1: The two focal distances satisfy r + r′ = 2a, hence r′ = 2a − r.','Step 2: The law of cosines for the triangle with sides r, r′ and 2ae gives r′² = r² + 4a²e² + 4aer cos θ.','Step 3: Substitute r′ = 2a − r; expand both sides and cancel r².','Step 4: Solve 4a²(1 − e²) = 4ar(1 + e cos θ), giving r = a(1 − e²)/(1 + e cos θ).'][d4])}
+if(page===4){
+a=val('a5');e=val('e5');let scale=145/a,focus=260+a*e*scale,left=260-a*scale,right=260+a*scale;
+svgs[4].innerHTML=path(ellipsePoints(a,e,scale))+line(focus,170,left,170,'#8de4cf')+line(focus,170,right,170,'#e5b76a')+dot(focus,170)+dot(left,170,'#8de4cf')+dot(right,170,'#e5b76a')+label(14,28,'Perihelion (green, left) and aphelion (gold, right)')+label(left+12,156,'rₚ = '+n(a*(1-e),3),'#8de4cf')+label(right-125,194,'rₐ = '+n(a*(1+e),3),'#e5b76a');
+txt('a5v',n(a,4));txt('e5v',n(e,4));txt('rp5',n(a*(1-e),4));txt('ra5',n(a*(1+e),4));txt('dr5',n(2*a*e,4));txt('ratio5',n(200*e,2)+'%')}
+if(page===5){
+e=val('e6');f=val('f6');o=orbit(5,e,0,{scale:29});let A=Math.PI*5*o.b,scale=29,firstE=phaseToEccentric(.05*2*Math.PI,e),lastE=phaseToEccentric((.05+f)*2*Math.PI,e);
+let x0=260+5*scale*Math.cos(firstE),y0=170-scale*o.b*Math.sin(firstE),x1=260+5*scale*Math.cos(lastE),y1=170-scale*o.b*Math.sin(lastE);
+svgs[5].innerHTML=path(sector(5,e,.05,f,scale),'#e5b76a',1,'#e5b76a66')+path(ellipsePoints(5,e,scale))+line(o.focus,170,x0,y0,'#f5a86e')+line(o.focus,170,x1,y1,'#ffd26b')+dot(x0,y0,'#f5a86e')+dot(x1,y1,'#8fe9ff')+dot(o.focus,170)+label(15,30,'ΔA = (Δt/P) × πab = '+n(A*f,2)+' AU²');
+txt('e6v',n(e,2));txt('f6v',n(f,2)+' P');txt('total6',n(A));txt('swept6',n(A*f))}
 if(page===6){e=val('e7');q=val('q7');let scale=48,focus=230,cy=170,p='';let lim=e<=1?Math.PI:(Math.acos(-1/e)-.035);for(let i=0;i<=500;i++){let t=-lim+2*lim*i/500,den=1+e*Math.cos(t);if(den<=.001)continue;r=q*(1+e)/den;let x=focus+scale*r*Math.cos(t),y=cy-scale*r*Math.sin(t);if(Math.abs(x)>2000||Math.abs(y)>2000)continue;p+=(p?'L':'M')+n(x,2)+' '+n(y,2)+' '}svgs[6].innerHTML='<defs><clipPath id="clip7"><rect width="520" height="340"/></clipPath></defs><g clip-path="url(#clip7)">'+path(p)+dot(focus,cy)+label(focus+10,cy+18,'Focus')+'</g>';txt('e7v',n(e,2));txt('q7v',n(q,2));txt('peri7',n(q,2));txt('type7',e===0?'Circle':e<1?'Ellipse':e===1?'Parabola':'Hyperbola')}
 }
 [1,2,3,4,5,6,7].forEach(i=>document.querySelectorAll('section:nth-of-type('+i+') input[type=range]').forEach(x=>x.addEventListener('input',render)));
