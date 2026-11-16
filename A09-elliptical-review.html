@@ -72,7 +72,7 @@ s+=dot(x,y,'#f1f6ff',2.3);
 }
 }
 if(law==='3'){
-let left=center-a*scale,right=center+a*scale,yy=170+Math.max(32,scale*o.b+19);
+let left=center-a*scale,right=center+a*scale,yy=Math.min(310,170+Math.max(32,scale*o.b+19));
 s+=label(12,30,'P² = a³ (solar mass; years and AU)');
 s+=line(left,170,left,yy+12,'#8fd4ff','4 5')+line(right,170,right,yy+12,'#8fd4ff','4 5');
 s+=line(left,yy,right,yy,'#8fd4ff');
