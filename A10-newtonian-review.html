@@ -33,7 +33,7 @@ const derivations=[
 ['The inverse-square force magnitude is F = GMm/r².','At fixed masses, F(2r) = GMm/(2r)² = F(r)/4.','Apply F = ma: ma = GMm/r².','Cancel m: gravitational acceleration g = GM/r².'],
 ['Write the position vector as r⃗ = (x,y) = r(cos θ,sin θ).','The outward unit radial vector is r̂ = r⃗/r.','Gravity points inward: a⃗ = −(GM/r²)r̂.','Substitute r̂: a⃗ = −GM r⃗/r³; components follow from cosine and sine.'],
 ['The center of mass is R⃗ = (m₁r⃗₁ + m₂r⃗₂)/(m₁ + m₂).','Choose R⃗ = 0: then m₁r⃗₁ = −m₂r⃗₂.','For separation d, distances are d₁ = m₂d/(m₁+m₂), d₂ = m₁d/(m₁+m₂).','Subtract the two equations of motion: r̈⃗ = −G(m₁+m₂)r⃗/r³.'],
-['The radial gravitational force is Fᵣ = −GMm/r.² (read as −GMm divided by r squared).','For conservative forces, Fᵣ = −dU/dr. Therefore dU/dr = GMm/r².','Integrate: U(r) = −GMm/r + C.','Choose U(∞) = 0; this sets C = 0.'],
+['The radial gravitational force is Fᵣ = −GMm/r².','For conservative forces, Fᵣ = −dU/dr. Therefore dU/dr = GMm/r².','Integrate: U(r) = −GMm/r + C.','Choose U(∞) = 0; this sets C = 0.'],
 ['Specific kinetic energy is K/m = v²/2.','Specific gravitational potential energy is U/m = −GM/r.','Adding gives ε = v²/2 − GM/r, constant along an ideal Kepler orbit.','At ε = 0, vesc²/2 = GM/r, so vesc = √(2GM/r).']
 ];
 function render(){let s='',x,y,a,b,c,m,r,F,ang;
