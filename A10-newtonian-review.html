@@ -14,7 +14,7 @@
 'use strict';
 const $=id=>document.getElementById(id),v=id=>+$(id).value,put=(id,t)=>$(id).textContent=t,fmt=(x,d=3)=>Number(x).toFixed(d);
 const G=6.67430e-11,ME=5.9722e24,RE=6.371e6,MS=1.98847e30,AU=1.495978707e11,YEAR=365.25*86400;
-const names=['Newton’s laws','Universal gravitation','Vector acceleration','Two-body motion','Potential energy','Orbital energy','Synthesis'];let page=0,steps=[0,0,0,0,0,0,0],playing=0,last=null,raf=null;
+const names=['Newton’s laws','Universal gravitation','Vector acceleration','Two-body motion','Potential energy','Orbital energy','Synthesis'];let page=0,steps=[0,0,0,0,0,0,0],playing=0,last=null,raf=null,continuousTime1=2,continuousPhase4=35;
 const line=(x,y,X,Y,color='#eac67b',dash='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+color+'" stroke-width="2.5" '+(dash?'stroke-dasharray="'+dash+'"':'')+'/>';
 const circle=(x,y,r=5,color='#92e7d3')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+color+'"/>';
 const text=(x,y,s,color='#eaf3fa',size=14)=>'<text x="'+x+'" y="'+y+'" fill="'+color+'" font-size="'+size+'">'+s+'</text>';
@@ -23,7 +23,7 @@ const poly=(pts,color='#86e9d0')=>'<path d="'+pts+'" fill="none" stroke="'+color
 const ellipse=(cx,cy,rx,ry)=>'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="none" stroke="#82e5cc" stroke-width="2.5"/>';
 function setSvg(i,s){$('v'+i).innerHTML=s}
 function stop(){playing=0;last=null;if(raf!==null)cancelAnimationFrame(raf);raf=null;put('play1','▶ Animate time');put('play4','▶ Animate orbit')}
-function frame(ts){if(!playing)return;if(last!==null){let dt=Math.min(.08,(ts-last)/1000);if(playing===1){$('t1').value=(v('t1')+dt*v('spd1'))%5}else{$('ph4').value=(v('ph4')+dt*35*v('spd4'))%360}render()}last=ts;raf=requestAnimationFrame(frame)}
+function frame(ts){if(!playing)return;if(last!==null){let dt=Math.min(.08,(ts-last)/1000);if(playing===1){continuousTime1=(continuousTime1+dt*v('spd1'))%5;$('t1').value=continuousTime1}else{continuousPhase4=(continuousPhase4+dt*35*v('spd4'))%360;$('ph4').value=continuousPhase4}render()}last=ts;raf=requestAnimationFrame(frame)}
 function toggle(i){if(playing===i){stop();return}stop();playing=i;put(i===1?'play1':'play4','Ⅱ Pause');raf=requestAnimationFrame(frame)}
 function show(i){stop();page=Math.max(0,Math.min(6,i));document.querySelectorAll('section').forEach((x,j)=>x.classList.toggle('active',j===page));document.querySelectorAll('nav button').forEach((x,j)=>x.classList.toggle('active',j===page));put('progress',(page+1)+' / 7');$('prev').disabled=page===0;$('next').disabled=page===6;try{localStorage.setItem('chunknerd_astrophysics_A10_newton_page',page)}catch(e){}render()}
 names.forEach((name,i)=>{let b=document.createElement('button');b.textContent=(i+1)+'. '+name;b.onclick=()=>show(i);$('nav').appendChild(b)});
@@ -37,8 +37,11 @@ const derivations=[
 ['Specific kinetic energy is K/m = v²/2.','Specific gravitational potential energy is U/m = −GM/r.','Adding gives ε = v²/2 − GM/r, constant along an ideal Kepler orbit.','At ε = 0, vesc²/2 = GM/r, so vesc = √(2GM/r).']
 ];
 function render(){let s='',x,y,a,b,c,m,r,F,ang;
-if(page===0){m=v('m1');F=v('f1');let t=v('t1'),acc=F/m,vel=acc*t,pos=.5*acc*t*t;
-s=line(35,215,505,215,'#68859b')+'<rect x="'+(250+Math.max(-160,Math.min(160,pos*3))-35)+'" y="166" width="70" height="48" rx="8" fill="#83e6cd"/>';
+if(page===0){m=v('m1');F=v('f1');let t=playing===1?continuousTime1:v('t1'),acc=F/m,vel=acc*t,pos=.5*acc*t*t;
+// Use a fixed scale based on the selected acceleration so the block remains visible
+// through the whole 0–5 s interval instead of hitting the ±160 px hard stop.
+let maxDisplacement=Math.max(1,Math.abs(.5*acc*25));let screenOffset=160*pos/maxDisplacement;
+s=line(35,215,505,215,'#68859b')+'<rect x="'+(250+screenOffset-35)+'" y="166" width="70" height="48" rx="8" fill="#83e6cd"/>';
 let cx=250+Math.max(-160,Math.min(160,pos*3));s+=arrow(cx,160,cx+Math.max(-120,Math.min(120,F*3)),160,'#ffd27e')+text(35,34,'Net force → acceleration → change in velocity')+text(35,57,'Positive x is right; displacement scale is illustrative')+text(cx-25,242,'mass')+text(35,278,'F = '+fmt(F,1)+' N     m = '+fmt(m,1)+' kg');
 setSvg(1,s);[['m1o',fmt(m,1)+' kg'],['f1o',fmt(F,0)+' N'],['t1o',fmt(t,2)+' s'],['spd1o',fmt(v('spd1'),2)+'×'],['acc1',fmt(acc,2)+' m/s²'],['vel1',fmt(vel,2)+' m/s'],['x1',fmt(pos,2)+' m'],['p1',fmt(m*vel,2)+' kg·m/s']].forEach(([k,z])=>put(k,z))}
 if(page===1){let M=v('M2')*ME,mm=v('m2'),rr=v('r2')*RE,force=G*M*mm/rr**2,g=G*M/rr**2,tx=145+Math.min(280,(v('r2')-1)*30);
@@ -60,14 +63,14 @@ if(page===6){let a=v('a7'),M=v('M7'),e=v('e7'),P=2*Math.PI*Math.sqrt((a*AU)**3/(
 s=ellipse(270,150,rx,ry)+circle(focus,150,9,'#ffd27e')+circle(270,150,3,'#fff')+line(270,150,415,150,'#8ed6f3')+text(290,139,'a = '+fmt(a,2)+' AU')+text(15,30,'M = '+fmt(M,2)+' M☉; P = '+fmt(P,3)+' yr')+text(15,52,'Changing e alone does not change P at fixed a and M');
 setSvg(7,s);[['a7o',fmt(a,2)+' AU'],['M7o',fmt(M,2)+' M☉'],['e7o',fmt(e,2)],['P7',fmt(P,3)+' yr'],['aa7',fmt(a,2)+' AU'],['MM7',fmt(M,2)+' M☉'],['ee7',fmt(e,2)]].forEach(([k,z])=>put(k,z))}
 if(page<6)put('d'+(page+1),derivations[page][steps[page]])}
-document.querySelectorAll('input[type=range]').forEach(el=>el.addEventListener('input',render));
+document.querySelectorAll('input[type=range]').forEach(el=>el.addEventListener('input',()=>{if(el.id==='t1')continuousTime1=v('t1');if(el.id==='ph4')continuousPhase4=v('ph4');render()}));
 document.querySelectorAll('[data-advance]').forEach(el=>el.onclick=()=>{let i=+el.dataset.advance-1;steps[i]=Math.min(3,steps[i]+1);render()});
 document.querySelectorAll('[data-reset]').forEach(el=>el.onclick=()=>{steps[+el.dataset.reset-1]=0;render()});
 $('play1').onclick=()=>toggle(1);$('play4').onclick=()=>toggle(4);
-$('reset1').onclick=()=>{$('t1').value=0;render()};$('reset4').onclick=()=>{$('ph4').value=0;render()};
+$('reset1').onclick=()=>{continuousTime1=0;$('t1').value=0;render()};$('reset4').onclick=()=>{continuousPhase4=0;$('ph4').value=0;render()};
 $('circular6').onclick=()=>{$('v6').value=Math.sqrt(G*ME/(v('r6')*RE))/1000;render()};
 $('escape6').onclick=()=>{$('v6').value=Math.sqrt(2*G*ME/(v('r6')*RE))/1000;render()};
 $('save7').onclick=()=>{let ans=$('answer7').value.trim();if(!ans){put('saved7','Write an explanation before saving.');return}try{localStorage.setItem('chunknerd_astrophysics_A10_newton_response',ans);put('saved7','Response saved locally; not automatically graded.')}catch(e){put('saved7','Browser storage unavailable; please copy your response.')}};
 try{$('answer7').value=localStorage.getItem('chunknerd_astrophysics_A10_newton_response')||''}catch(e){}
-let initial=0;try{initial=+localStorage.getItem('chunknerd_astrophysics_A10_newton_page')||0}catch(e){}show(initial);
+continuousTime1=v('t1');continuousPhase4=v('ph4');let initial=0;try{initial=+localStorage.getItem('chunknerd_astrophysics_A10_newton_page')||0}catch(e){}show(initial);
 </script></body></html>
