@@ -14,7 +14,7 @@
 'use strict';
 const $=id=>document.getElementById(id),v=id=>+$(id).value,put=(id,t)=>$(id).textContent=t,fmt=(x,d=3)=>Number(x).toFixed(d);
 const G=6.67430e-11,ME=5.9722e24,RE=6.371e6,MS=1.98847e30,AU=1.495978707e11,YEAR=365.25*86400;
-const names=['Newton’s laws','Universal gravitation','Vector acceleration','Two-body motion','Potential energy','Orbital energy','Synthesis'];let page=0,steps=[0,0,0,0,0,0,0],playing=0,last=null,raf=null,continuousTime1=2,continuousPhase4=35,autoPhase=0,autoBase=0,autoAmplitude=0;
+const names=['Newton’s laws','Universal gravitation','Vector acceleration','Two-body motion','Potential energy','Orbital energy','Synthesis'];let page=0,steps=[0,0,0,0,0,0,0],playing=0,last=null,raf=null,continuousTime1=2,continuousPhase4=35,autoPhase=0,autoBase=0,autoAmplitude=0,autoValue=null;
 const line=(x,y,X,Y,color='#eac67b',dash='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+color+'" stroke-width="2.5" '+(dash?'stroke-dasharray="'+dash+'"':'')+'/>';
 const circle=(x,y,r=5,color='#92e7d3')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+color+'"/>';
 const text=(x,y,s,color='#eaf3fa',size=14)=>'<text x="'+x+'" y="'+y+'" fill="'+color+'" font-size="'+size+'">'+s+'</text>';
@@ -22,15 +22,15 @@ const arrow=(x,y,X,Y,color='#eac67b')=>{let a=Math.atan2(Y-y,X-x),l=10;return li
 const poly=(pts,color='#86e9d0')=>'<path d="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2.5"/>';
 const ellipse=(cx,cy,rx,ry)=>'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="none" stroke="#82e5cc" stroke-width="2.5"/>';
 function setSvg(i,s){$('v'+i).innerHTML=s}
-function stop(){let was=playing;playing=0;last=null;if(raf!==null)cancelAnimationFrame(raf);raf=null;[1,2,3,4,5,6,7].forEach(i=>{let b=$('play'+i);if(b)b.textContent=i===1?'▶ Animate time':i===4?'▶ Animate orbit':'▶ Animate parameter'});}
+function stop(){let was=playing;playing=0;autoValue=null;last=null;if(raf!==null)cancelAnimationFrame(raf);raf=null;[1,2,3,4,5,6,7].forEach(i=>{let b=$('play'+i);if(b)b.textContent=i===1?'▶ Animate time':i===4?'▶ Animate orbit':'▶ Animate parameter'});}
 function frame(ts){if(!playing)return;if(last!==null){let dt=Math.min(.08,(ts-last)/1000);if(playing===1){continuousTime1=(continuousTime1+dt*v('spd1'))%5;$('t1').value=continuousTime1}else if(playing===4){continuousPhase4=(continuousPhase4+dt*35*v('spd4'))%360;$('ph4').value=continuousPhase4}else{
 let id=autoIds[playing],el=$(id);autoPhase+=dt*v('spd'+playing)*1.2;
 let minimum=+el.min,maximum=+el.max;
 let value=autoBase+autoAmplitude*Math.sin(autoPhase);
-el.value=Math.max(minimum,Math.min(maximum,value));
+autoValue=Math.max(minimum,Math.min(maximum,value));el.value=autoValue;
 }render()}last=ts;raf=requestAnimationFrame(frame)}
 const autoIds={2:'r2',3:'th3',5:'r5',6:'v6',7:'a7'};
-function toggle(i){if(playing===i){stop();return}stop();playing=i;if(autoIds[i]){let el=$(autoIds[i]),min=+el.min,max=+el.max;autoBase=(min+max)/2;autoAmplitude=(max-min)/2;autoPhase=Math.asin(Math.max(-1,Math.min(1,(+el.value-autoBase)/autoAmplitude)));}put('play'+i,'Ⅱ Pause');raf=requestAnimationFrame(frame)}
+function toggle(i){if(playing===i){stop();return}stop();playing=i;if(autoIds[i]){let el=$(autoIds[i]),min=+el.min,max=+el.max;autoBase=(min+max)/2;autoAmplitude=(max-min)/2;autoPhase=Math.asin(Math.max(-1,Math.min(1,(+el.value-autoBase)/autoAmplitude)));autoValue=+el.value;}put('play'+i,'Ⅱ Pause');raf=requestAnimationFrame(frame)}
 function show(i){stop();page=Math.max(0,Math.min(6,i));document.querySelectorAll('section').forEach((x,j)=>x.classList.toggle('active',j===page));document.querySelectorAll('nav button').forEach((x,j)=>x.classList.toggle('active',j===page));put('progress',(page+1)+' / 7');$('prev').disabled=page===0;$('next').disabled=page===6;try{localStorage.setItem('chunknerd_astrophysics_A10_newton_page',page)}catch(e){}render()}
 names.forEach((name,i)=>{let b=document.createElement('button');b.textContent=(i+1)+'. '+name;b.onclick=()=>show(i);$('nav').appendChild(b)});
 $('prev').onclick=()=>show(page-1);$('next').onclick=()=>show(page+1);
@@ -42,30 +42,31 @@ const derivations=[
 ['The radial gravitational force is Fᵣ = −GMm/r².','For conservative forces, Fᵣ = −dU/dr. Therefore dU/dr = GMm/r².','Integrate: U(r) = −GMm/r + C.','Choose U(∞) = 0; this sets C = 0.'],
 ['Specific kinetic energy is K/m = v²/2.','Specific gravitational potential energy is U/m = −GM/r.','Adding gives ε = v²/2 − GM/r, constant along an ideal Kepler orbit.','At ε = 0, vesc²/2 = GM/r, so vesc = √(2GM/r).']
 ];
+function av(id){return playing&&autoIds[playing]===id&&autoValue!==null?autoValue:v(id)}
 function render(){let s='',x,y,a,b,c,m,r,F,ang;
 if(page===0){m=v('m1');F=v('f1');let t=playing===1?continuousTime1:v('t1'),acc=F/m,vel=acc*t,pos=.5*acc*t*t;
 // Use a fixed scale based on the selected acceleration so the block remains visible
 // through the whole 0–5 s interval instead of hitting the ±160 px hard stop.
 let maxDisplacement=Math.max(1,Math.abs(.5*acc*25));let screenOffset=160*pos/maxDisplacement;
 s=line(35,215,505,215,'#68859b')+'<rect x="'+(250+screenOffset-35)+'" y="166" width="70" height="48" rx="8" fill="#83e6cd"/>';
-let cx=250+Math.max(-160,Math.min(160,pos*3));s+=arrow(cx,160,cx+Math.max(-120,Math.min(120,F*3)),160,'#ffd27e')+text(35,34,'Net force → acceleration → change in velocity')+text(35,57,'Positive x is right; displacement scale is illustrative')+text(cx-25,242,'mass')+text(35,278,'F = '+fmt(F,1)+' N     m = '+fmt(m,1)+' kg');
+let cx=250+screenOffset;s+=arrow(cx,160,cx+Math.max(-95,Math.min(95,F*2)),160,'#ffd27e')+arrow(cx,145,cx+Math.max(-95,Math.min(95,vel*4)),145,'#8fc7ff')+text(35,84,'Gold: applied force F; blue: velocity v')+text(35,34,'Net force → acceleration → change in velocity')+text(35,57,'Positive x is right; displacement scale is illustrative')+text(cx-25,242,'mass')+text(35,278,'F = '+fmt(F,1)+' N     m = '+fmt(m,1)+' kg');
 setSvg(1,s);[['m1o',fmt(m,1)+' kg'],['f1o',fmt(F,0)+' N'],['t1o',fmt(t,2)+' s'],['spd1o',fmt(v('spd1'),2)+'×'],['acc1',fmt(acc,2)+' m/s²'],['vel1',fmt(vel,2)+' m/s'],['x1',fmt(pos,2)+' m'],['p1',fmt(m*vel,2)+' kg·m/s']].forEach(([k,z])=>put(k,z))}
-if(page===1){let M=v('M2')*ME,mm=v('m2'),rr=v('r2')*RE,force=G*M*mm/rr**2,g=G*M/rr**2,tx=145+Math.min(280,(v('r2')-1)*30);
-s=circle(110,150,43,'#6cb8df')+circle(tx,150,9,'#e9d59b')+arrow(tx-12,150,tx-68,150,'#ffd27e')+arrow(155,170,200,170,'#ffd27e')+line(110,210,tx,210,'#a6c9e5')+text(145,230,'r = '+fmt(v('r2'),1)+' R⊕')+text(32,32,'Force ∝ 1 / r²')+text(32,54,'Both bodies pull toward one another');
-setSvg(2,s);[['r2o',fmt(v('r2'),1)+' R⊕'],['m2o',fmt(mm,0)+' kg'],['M2o',fmt(v('M2'),2)+' M⊕'],['force2',force.toExponential(3)+' N'],['sep2',(rr/1e6).toFixed(2)+' × 10⁶ m'],['g2',fmt(g,4)+' m/s²'],['rel2',fmt(1/v('r2')**2,4)+' × F(R⊕)']].forEach(([k,z])=>put(k,z))}
-if(page===2){let rr=v('r3'),theta=v('th3')*Math.PI/180,g=G*ME/(rr*RE)**2,x=270+Math.cos(theta)*120,y=150-Math.sin(theta)*120;
+if(page===1){let M=v('M2')*ME,mm=v('m2'),rr=av('r2')*RE,force=G*M*mm/rr**2,g=G*M/rr**2,tx=145+Math.min(280,(av('r2')-1)*30);
+s=circle(110,150,43,'#6cb8df')+circle(tx,150,9,'#e9d59b')+arrow(tx-12,150,tx-68,150,'#ffd27e')+arrow(155,170,200,170,'#ffd27e')+line(110,210,tx,210,'#a6c9e5')+text(145,230,'r = '+fmt(av('r2'),1)+' R⊕')+text(32,32,'Force ∝ 1 / r²')+text(32,54,'Both bodies pull toward one another');
+setSvg(2,s);[['r2o',fmt(av('r2'),1)+' R⊕'],['m2o',fmt(mm,0)+' kg'],['M2o',fmt(v('M2'),2)+' M⊕'],['force2',force.toExponential(3)+' N'],['sep2',(rr/1e6).toFixed(2)+' × 10⁶ m'],['g2',fmt(g,4)+' m/s²'],['rel2',fmt(1/av('r2')**2,4)+' × F(R⊕)']].forEach(([k,z])=>put(k,z))}
+if(page===2){let rr=v('r3'),theta=av('th3')*Math.PI/180,g=G*ME/(rr*RE)**2,x=270+Math.cos(theta)*120,y=150-Math.sin(theta)*120;
 s=line(40,150,500,150,'#496a82')+line(270,25,270,275,'#496a82')+circle(270,150,24,'#70b8db')+circle(x,y,7,'#8cebd5')+arrow(270,150,x,y,'#c49efa')+arrow(x,y,x-65*Math.cos(theta),y+65*Math.sin(theta),'#ffd27e')+text(25,32,'Purple: position r⃗; gold: inward acceleration a⃗')+text(280,143,'M');
-setSvg(3,s);[['r3o',fmt(rr,1)+' R⊕'],['th3o',fmt(v('th3'),0)+'°'],['ax3',fmt(-g*Math.cos(theta),4)],['ay3',fmt(-g*Math.sin(theta),4)],['mag3',fmt(g,4)],['angle3',fmt(v('th3'),0)+'°']].forEach(([k,z])=>put(k,z))}
+setSvg(3,s);[['r3o',fmt(rr,1)+' R⊕'],['th3o',fmt(av('th3'),0)+'°'],['ax3',fmt(-g*Math.cos(theta),4)],['ay3',fmt(-g*Math.sin(theta),4)],['mag3',fmt(g,4)],['angle3',fmt(av('th3'),0)+'°']].forEach(([k,z])=>put(k,z))}
 if(page===3){let m1=v('m14'),m2=v('m24'),phase=v('ph4')*Math.PI/180,d1=m2/(m1+m2),d2=m1/(m1+m2),scale=165,x1=270-scale*d1*Math.cos(phase),y1=150-scale*d1*Math.sin(phase),x2=270+scale*d2*Math.cos(phase),y2=150+scale*d2*Math.sin(phase),period=Math.sqrt(1/(m1+m2));
-s='<ellipse cx="270" cy="150" rx="'+scale*d1+'" ry="'+scale*d1+'" fill="none" stroke="#476a81" stroke-dasharray="4 6"/><ellipse cx="270" cy="150" rx="'+scale*d2+'" ry="'+scale*d2+'" fill="none" stroke="#476a81" stroke-dasharray="4 6"/>'+line(x1,y1,x2,y2,'#b1c8d9')+circle(270,150,5,'#fff')+circle(x1,y1,Math.min(22,7+m1*5),'#f1cc85')+circle(x2,y2,Math.min(22,7+m2*5),'#8ce5d2')+text(277,143,'Barycenter')+text(20,28,'Circular relative separation = 1 AU');
-setSvg(4,s);[['m14o',fmt(m1,2)+' M☉'],['m24o',fmt(m2,2)+' M☉'],['ph4o',fmt(v('ph4'),0)+'°'],['spd4o',fmt(v('spd4'),2)+'×'],['d14',fmt(d1,3)+' AU'],['d24',fmt(d2,3)+' AU'],['sep4','1.000 AU'],['P4',fmt(period,3)+' yr']].forEach(([k,z])=>put(k,z))}
-if(page===4){let rr=v('r5'),mm=v('m5'),U=-G*ME*mm/(rr*RE),phi=U/mm,force=-G*ME*mm/(rr*RE)**2;let points='';for(let i=0;i<=100;i++){let t=1+i*.09,X=55+(t-1)*46,Y=55+195/t;points+=(i?'L':'M')+fmt(X,2)+' '+fmt(Y,2)+' '}let px=55+(rr-1)*46,py=55+195/rr;
+s='<ellipse cx="270" cy="150" rx="'+scale*d1+'" ry="'+scale*d1+'" fill="none" stroke="#476a81" stroke-dasharray="4 6"/><ellipse cx="270" cy="150" rx="'+scale*d2+'" ry="'+scale*d2+'" fill="none" stroke="#476a81" stroke-dasharray="4 6"/>'+line(x1,y1,x2,y2,'#b1c8d9')+circle(270,150,5,'#fff')+circle(x1,y1,Math.min(22,7+m1*5),'#f1cc85')+circle(x2,y2,Math.min(22,7+m2*5),'#8ce5d2')+arrow(x1,y1,x1+Math.sin(phase)*Math.min(90,vel1*10),y1-Math.cos(phase)*Math.min(90,vel1*10),'#8fc7ff')+arrow(x2,y2,x2-Math.sin(phase)*Math.min(90,vel2*10),y2+Math.cos(phase)*Math.min(90,vel2*10),'#8fc7ff')+text(277,143,'Barycenter')+text(20,28,'Circular relative separation = 1 AU');
+setSvg(4,s);[['m14o',fmt(m1,2)+' M☉'],['m24o',fmt(m2,2)+' M☉'],['ph4o',fmt(v('ph4'),0)+'°'],['spd4o',fmt(v('spd4'),2)+'×'],['d14',fmt(d1,3)+' AU'],['d24',fmt(d2,3)+' AU'],['sep4','1.000 AU'],['P4',fmt(period,3)+' yr; speeds '+fmt(vel1,1)+' / '+fmt(vel2,1)+' km/s']].forEach(([k,z])=>put(k,z))}
+if(page===4){let rr=av('r5'),mm=v('m5'),U=-G*ME*mm/(rr*RE),phi=U/mm,force=-G*ME*mm/(rr*RE)**2;let points='';for(let i=0;i<=100;i++){let t=1+i*.09,X=55+(t-1)*46,Y=55+195/t;points+=(i?'L':'M')+fmt(X,2)+' '+fmt(Y,2)+' '}let px=55+(rr-1)*46,py=55+195/rr;
 s=line(55,55,55,265,'#7693a6')+line(55,55,510,55,'#7693a6')+poly(points,'#8ce7d1')+line(px,55,px,py,'#a5b8c8','5 5')+circle(px,py,6,'#ffd27e')+text(72,35,'U approaches 0 from below as r increases')+text(75,275,'Distance →')+text(14,85,'0');
 setSvg(5,s);[['r5o',fmt(rr,1)+' R⊕'],['m5o',fmt(mm,0)+' kg'],['U5',U.toExponential(3)+' J'],['phi5',phi.toExponential(3)+' J/kg'],['Fr5',force.toExponential(3)+' N'],['rr5',(rr*RE/1e6).toFixed(2)+' × 10⁶ m']].forEach(([k,z])=>put(k,z))}
-if(page===5){let rr=v('r6')*RE,speed=v('v6')*1000,vc=Math.sqrt(G*ME/rr),ve=Math.SQRT2*vc,eps=speed**2/2-G*ME/rr,limit=12;let x=75+v('v6')/limit*390,xe=75+ve/1000/limit*390,xc=75+vc/1000/limit*390;
-s=line(75,170,465,170,'#9bb4c4')+line(xe,100,xe,230,'#f3c078','5 5')+line(xc,125,xc,210,'#8de5cd','5 5')+circle(x,170,10,'#a2b7ff')+text(25,32,'Speed and the energy boundary')+text(25,55,'Green = circular; gold = escape')+text(Math.max(15,xe-38),88,'v escape')+text(Math.max(15,xc-38),118,'v circular')+text(75,250,'0 km/s')+text(410,250,'12 km/s');
-setSvg(6,s);[['r6o',fmt(v('r6'),1)+' R⊕'],['v6o',fmt(v('v6'),2)+' km/s'],['vc6',fmt(vc/1000,3)+' km/s'],['ve6',fmt(ve/1000,3)+' km/s'],['eps6',(eps/1e6).toFixed(3)+' MJ/kg'],['class6',Math.abs(eps)<1e3?'Near escape':eps<0?'Bound':'Unbound']].forEach(([k,z])=>put(k,z))}
-if(page===6){let a=v('a7'),M=v('M7'),e=v('e7'),P=2*Math.PI*Math.sqrt((a*AU)**3/(G*M*MS))/YEAR,rx=145,ry=rx*Math.sqrt(1-e*e),focus=270+rx*e;
+if(page===5){let rr=v('r6')*RE,speed=av('v6')*1000,vc=Math.sqrt(G*ME/rr),ve=Math.SQRT2*vc,eps=speed**2/2-G*ME/rr,limit=12;let x=75+av('v6')/limit*390,xe=75+ve/1000/limit*390,xc=75+vc/1000/limit*390;
+s=line(75,170,465,170,'#9bb4c4')+line(xe,100,xe,230,'#f3c078','5 5')+line(xc,125,xc,210,'#8de5cd','5 5')+circle(x,170,10,'#a2b7ff')+arrow(75,210,75+Math.min(390,av('v6')/limit*390),210,'#8fc7ff')+text(80,200,'v = '+fmt(av('v6'),2)+' km/s','#8fc7ff')+text(25,32,'Speed and the energy boundary')+text(25,55,'Green = circular; gold = escape')+text(Math.max(15,xe-38),88,'v escape')+text(Math.max(15,xc-38),118,'v circular')+text(75,250,'0 km/s')+text(410,250,'12 km/s');
+setSvg(6,s);[['r6o',fmt(v('r6'),1)+' R⊕'],['v6o',fmt(av('v6'),2)+' km/s'],['vc6',fmt(vc/1000,3)+' km/s'],['ve6',fmt(ve/1000,3)+' km/s'],['eps6',(eps/1e6).toFixed(3)+' MJ/kg'],['class6',Math.abs(eps)<1e3?'Near escape':eps<0?'Bound':'Unbound']].forEach(([k,z])=>put(k,z))}
+if(page===6){let a=av('a7'),M=v('M7'),e=v('e7'),P=2*Math.PI*Math.sqrt((a*AU)**3/(G*M*MS))/YEAR,rx=145,ry=rx*Math.sqrt(1-e*e),focus=270+rx*e;
 s=ellipse(270,150,rx,ry)+circle(focus,150,9,'#ffd27e')+circle(270,150,3,'#fff')+line(270,150,415,150,'#8ed6f3')+text(290,139,'a = '+fmt(a,2)+' AU')+text(15,30,'M = '+fmt(M,2)+' M☉; P = '+fmt(P,3)+' yr')+text(15,52,'Changing e alone does not change P at fixed a and M');
 setSvg(7,s);[['a7o',fmt(a,2)+' AU'],['M7o',fmt(M,2)+' M☉'],['e7o',fmt(e,2)],['P7',fmt(P,3)+' yr'],['aa7',fmt(a,2)+' AU'],['MM7',fmt(M,2)+' M☉'],['ee7',fmt(e,2)]].forEach(([k,z])=>put(k,z))}
 if(page<6)put('d'+(page+1),derivations[page][steps[page]])}
