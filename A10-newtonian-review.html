@@ -27,10 +27,11 @@ function frame(ts){if(!playing)return;if(last!==null){let dt=Math.min(.08,(ts-la
 let id=autoIds[playing],el=$(id);autoPhase+=dt*v('spd'+playing)*1.2;
 let minimum=+el.min,maximum=+el.max;
 let value=autoBase+autoAmplitude*Math.sin(autoPhase);
+if(!Number.isFinite(value)){autoPhase=0;value=(minimum+maximum)/2}
 autoValue=Math.max(minimum,Math.min(maximum,value));el.value=autoValue;
 }render()}last=ts;raf=requestAnimationFrame(frame)}
 const autoIds={2:'r2',3:'th3',5:'r5',6:'v6',7:'a7'};
-function toggle(i){if(playing===i){stop();return}stop();playing=i;if(autoIds[i]){let el=$(autoIds[i]),min=+el.min,max=+el.max;autoBase=(min+max)/2;autoAmplitude=(max-min)/2;autoPhase=Math.asin(Math.max(-1,Math.min(1,(+el.value-autoBase)/autoAmplitude)));autoValue=+el.value;}put('play'+i,'Ⅱ Pause');raf=requestAnimationFrame(frame)}
+function toggle(i){if(playing===i){stop();return}stop();playing=i;if(autoIds[i]){let el=$(autoIds[i]),min=+el.min,max=+el.max;autoBase=(min+max)/2;autoAmplitude=(max-min)/2;autoPhase=Math.asin(Math.max(-1,Math.min(1,(+el.value-autoBase)/autoAmplitude)));autoValue=+el.value;if(!Number.isFinite(autoPhase))autoPhase=0;}put('play'+i,'Ⅱ Pause');raf=requestAnimationFrame(frame)}
 function show(i){stop();page=Math.max(0,Math.min(6,i));document.querySelectorAll('section').forEach((x,j)=>x.classList.toggle('active',j===page));document.querySelectorAll('nav button').forEach((x,j)=>x.classList.toggle('active',j===page));put('progress',(page+1)+' / 7');$('prev').disabled=page===0;$('next').disabled=page===6;try{localStorage.setItem('chunknerd_astrophysics_A10_newton_page',page)}catch(e){}render()}
 names.forEach((name,i)=>{let b=document.createElement('button');b.textContent=(i+1)+'. '+name;b.onclick=()=>show(i);$('nav').appendChild(b)});
 $('prev').onclick=()=>show(page-1);$('next').onclick=()=>show(page+1);
@@ -63,9 +64,27 @@ setSvg(4,s);[['m14o',fmt(m1,2)+' M☉'],['m24o',fmt(m2,2)+' M☉'],['ph4o',fmt(v
 if(page===4){let rr=av('r5'),mm=v('m5'),U=-G*ME*mm/(rr*RE),phi=U/mm,force=-G*ME*mm/(rr*RE)**2;let points='';for(let i=0;i<=100;i++){let t=1+i*.09,X=55+(t-1)*46,Y=55+195/t;points+=(i?'L':'M')+fmt(X,2)+' '+fmt(Y,2)+' '}let px=55+(rr-1)*46,py=55+195/rr;
 s=line(55,55,55,265,'#7693a6')+line(55,55,510,55,'#7693a6')+poly(points,'#8ce7d1')+line(px,55,px,py,'#a5b8c8','5 5')+circle(px,py,6,'#ffd27e')+text(72,35,'U approaches 0 from below as r increases')+text(75,275,'Distance →')+text(14,85,'0');
 setSvg(5,s);[['r5o',fmt(rr,1)+' R⊕'],['m5o',fmt(mm,0)+' kg'],['U5',U.toExponential(3)+' J'],['phi5',phi.toExponential(3)+' J/kg'],['Fr5',force.toExponential(3)+' N'],['rr5',(rr*RE/1e6).toFixed(2)+' × 10⁶ m']].forEach(([k,z])=>put(k,z))}
-if(page===5){let rr=v('r6')*RE,speed=av('v6')*1000,vc=Math.sqrt(G*ME/rr),ve=Math.SQRT2*vc,eps=speed**2/2-G*ME/rr,limit=12;let x=75+av('v6')/limit*390,xe=75+ve/1000/limit*390,xc=75+vc/1000/limit*390;
-s=line(75,170,465,170,'#9bb4c4')+line(xe,100,xe,230,'#f3c078','5 5')+line(xc,125,xc,210,'#8de5cd','5 5')+circle(x,170,10,'#a2b7ff')+arrow(75,210,75+Math.min(390,av('v6')/limit*390),210,'#8fc7ff')+text(80,200,'v = '+fmt(av('v6'),2)+' km/s','#8fc7ff')+text(25,32,'Speed and the energy boundary')+text(25,55,'Green = circular; gold = escape')+text(Math.max(15,xe-38),88,'v escape')+text(Math.max(15,xc-38),118,'v circular')+text(75,250,'0 km/s')+text(410,250,'12 km/s');
-setSvg(6,s);[['r6o',fmt(v('r6'),1)+' R⊕'],['v6o',fmt(av('v6'),2)+' km/s'],['vc6',fmt(vc/1000,3)+' km/s'],['ve6',fmt(ve/1000,3)+' km/s'],['eps6',(eps/1e6).toFixed(3)+' MJ/kg'],['class6',Math.abs(eps)<1e3?'Near escape':eps<0?'Bound':'Unbound']].forEach(([k,z])=>put(k,z))}
+if(page===5){
+let rr=Math.max(RE,v('r6')*RE);
+let chosen=av('v6');if(!Number.isFinite(chosen))chosen=5;
+chosen=Math.max(0,Math.min(12,chosen));
+let speed=chosen*1000,vc=Math.sqrt(G*ME/rr),ve=Math.SQRT2*vc,eps=speed*speed/2-G*ME/rr;
+let left=75,right=465,px=left+chosen/12*(right-left);
+let xe=left+Math.min(12,ve/1000)/12*(right-left),xc=left+Math.min(12,vc/1000)/12*(right-left);
+s=line(left,170,right,170,'#9bb4c4')+
+line(xe,100,xe,230,'#f3c078','5 5')+
+line(xc,125,xc,210,'#8de5cd','5 5')+
+circle(px,170,10,'#a2b7ff')+
+(chosen>.05?arrow(left,210,px,210,'#8fc7ff'):circle(left,210,4,'#8fc7ff'))+
+text(Math.min(350,Math.max(80,px-40)),200,'v = '+fmt(chosen,2)+' km/s','#8fc7ff')+
+text(25,32,'Speed and the energy boundary')+
+text(25,55,'Green = circular; gold = escape')+
+text(Math.min(430,Math.max(15,xc-38)),88,'v circular','#8de5cd')+
+text(Math.min(430,Math.max(15,xe-38)),118,'v escape','#f3c078')+
+text(left,250,'0 km/s')+text(410,250,'12 km/s');
+setSvg(6,s);
+[['r6o',fmt(v('r6'),1)+' R⊕'],['v6o',fmt(chosen,2)+' km/s'],['vc6',fmt(vc/1000,3)+' km/s'],['ve6',fmt(ve/1000,3)+' km/s'],['eps6',(eps/1e6).toFixed(3)+' MJ/kg'],['class6',Math.abs(eps)<1e3?'Near escape':eps<0?'Bound':'Unbound']].forEach(([k,z])=>put(k,z))
+}
 if(page===6){let a=av('a7'),M=v('M7'),e=v('e7'),P=2*Math.PI*Math.sqrt((a*AU)**3/(G*M*MS))/YEAR,rx=145,ry=rx*Math.sqrt(1-e*e),focus=270+rx*e;
 s=ellipse(270,150,rx,ry)+circle(focus,150,9,'#ffd27e')+circle(270,150,3,'#fff')+line(270,150,415,150,'#8ed6f3')+text(290,139,'a = '+fmt(a,2)+' AU')+text(15,30,'M = '+fmt(M,2)+' M☉; P = '+fmt(P,3)+' yr')+text(15,52,'Changing e alone does not change P at fixed a and M');
 setSvg(7,s);[['a7o',fmt(a,2)+' AU'],['M7o',fmt(M,2)+' M☉'],['e7o',fmt(e,2)],['P7',fmt(P,3)+' yr'],['aa7',fmt(a,2)+' AU'],['MM7',fmt(M,2)+' M☉'],['ee7',fmt(e,2)]].forEach(([k,z])=>put(k,z))}
@@ -75,8 +94,8 @@ document.querySelectorAll('[data-advance]').forEach(el=>el.onclick=()=>{let i=+e
 document.querySelectorAll('[data-reset]').forEach(el=>el.onclick=()=>{steps[+el.dataset.reset-1]=0;render()});
 [1,2,3,4,5,6,7].forEach(i=>{$('play'+i).onclick=()=>toggle(i)});
 $('reset1').onclick=()=>{continuousTime1=0;$('t1').value=0;render()};$('reset4').onclick=()=>{continuousPhase4=0;$('ph4').value=0;render()};[2,3,5,6,7].forEach(i=>{$('reset'+i).onclick=()=>{stop();let el=$(autoIds[i]);el.value=el.defaultValue;render()}});
-$('circular6').onclick=()=>{$('v6').value=Math.sqrt(G*ME/(v('r6')*RE))/1000;render()};
-$('escape6').onclick=()=>{$('v6').value=Math.sqrt(2*G*ME/(v('r6')*RE))/1000;render()};
+$('circular6').onclick=()=>{stop();$('v6').value=Math.sqrt(G*ME/(v('r6')*RE))/1000;render()};
+$('escape6').onclick=()=>{stop();$('v6').value=Math.sqrt(2*G*ME/(v('r6')*RE))/1000;render()};
 $('save7').onclick=()=>{let ans=$('answer7').value.trim();if(!ans){put('saved7','Write an explanation before saving.');return}try{localStorage.setItem('chunknerd_astrophysics_A10_newton_response',ans);put('saved7','Response saved locally; not automatically graded.')}catch(e){put('saved7','Browser storage unavailable; please copy your response.')}};
 try{$('answer7').value=localStorage.getItem('chunknerd_astrophysics_A10_newton_response')||''}catch(e){}
 continuousTime1=v('t1');continuousPhase4=v('ph4');let initial=0;try{initial=+localStorage.getItem('chunknerd_astrophysics_A10_newton_page')||0}catch(e){}show(initial);
