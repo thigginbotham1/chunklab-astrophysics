@@ -29,3 +29,15 @@ Commit the original lesson files to this repository as the canonical source. Mak
 - **A11 — Kepler's Laws Derived:** planned.
 - **A12 — The Virial Theorem:** planned.
 - Existing A09–A11 files are legacy lessons and must be renumbered without losing content or saved progress; the new A09 lesson uses a distinct filename and storage key to avoid collisions.
+
+
+## Course index reconciliation — November 21, 2026
+
+The course index follows the **proposed** numbering in `CURRICULUM.md`, while retaining all existing lesson files and saved-progress identifiers.
+
+- A09: Proper Motion and Tangential Velocity — draft (`A09.html`).
+- A10: Elliptical Orbits — accepted (`A09-elliptical-review.html`; original filename retained).
+- A11 in the revised sequence: Kepler's first and second laws — not yet created.
+- A12: Newtonian Mechanics — draft (`A10-newtonian-review.html`; original filename retained).
+- The previous `A10.html` Flux/Luminosity/Magnitudes lesson remains accepted, and `A11.html` Thermal Radiation/Color/Temperature remains draft. Both are flagged as **earlier-sequence, awaiting migration** because their subject matter spans several future lessons (A19–A26). Do not overwrite or rename them without handling saved progress, links, and content migration.
+- No lesson simulations or storage keys were modified in this reconciliation.
