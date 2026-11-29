@@ -35,3 +35,20 @@ Updated 2026-11-28. Source: lesson links and status labels in current `index.htm
 3. Map each existing lesson to one or more permanent curriculum topic IDs without changing its URL.
 4. Only after that, update homepage labels to reflect confirmed status and record explicit user acceptance decisions.
 5. For each new lesson, link its curriculum ID, source textbook sections, derivations, interactive checks, and acceptance date.
+
+## Hierarchical homepage migration (2026-11-29)
+
+The homepage now links each original file inside its relevant curriculum topic; the old separate Existing Lessons blocks and student-facing A-codes were removed. All 13 original files were checked for existence; no lesson content or filename was changed. Placement is a navigation crosswalk, not an assertion that all associated topic competencies have been taught.
+
+| Curriculum topic | Linked files |
+|---|---|
+| I.1.1.2 Celestial sphere and coordinates | `A01.html`, `A03.html` |
+| I.1.1.3 Apparent and real motion | `A02.html`, `A04.html`, `A06.html`, `A09.html` |
+| I.1.1.4 Time and reference frames | `A05.html`, `A07.html` |
+| I.1.3.3 Parallax and distance | `A08.html` |
+| I.2.1.3 Blackbody radiation | `A11.html` |
+| I.2.1.4 Flux intensity and luminosity | `A10.html` |
+| I.3.1.2 Newton's laws | `A10-newtonian-review.html` |
+| I.3.2.1 Elliptical orbits | `A09-elliptical-review.html` |
+
+**Outstanding:** browser-based visual/interaction regression testing and deeper mathematical/coverage review. The homepage links were verified in source; no browser rendering test has been performed.
