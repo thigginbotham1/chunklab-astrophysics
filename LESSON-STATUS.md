@@ -15,7 +15,7 @@ Updated 2026-11-28. Source: lesson links and status labels in current `index.htm
 | `A07.html` | A07 | Precession, Reference Epochs and Celestial Coordinates | Accepted | Accepted |
 | `A08.html` | A08 | Stellar Parallax: Measuring Distance | Accepted | Accepted |
 | `A09.html` | A09 legacy | Stellar Proper Motion and Tangential Velocity | Draft · earlier sequence | Earlier-sequence draft; do not confuse with accepted elliptical-orbits review |
-| `A10.html` | A10 legacy | Stellar Flux, Luminosity and Magnitudes | Accepted · awaiting migration | Homepage accepted/awaiting migration; distinguish from Newtonian draft |
+| `A10.html` | A10 legacy | Stellar Flux, Luminosity and Magnitudes | **Accepted 2026-12-19** | User explicitly approved this lesson; separate from Newtonian Mechanics draft. Hierarchical link at I.2.1.4. |
 | `A11.html` | A11 legacy | Thermal Radiation, Stellar Color and Temperature | Draft · awaiting migration | Draft; explanations/derivations require review |
 | `A09-elliptical-review.html` | A10 curriculum | Elliptical Orbits | Accepted · retained filename | Accepted elliptical-orbits review; retained filename |
 | `A10-newtonian-review.html` | A12 curriculum | Newtonian Mechanics | Draft · retained filename | Draft Newtonian review; retained filename |
@@ -52,3 +52,7 @@ The homepage now links each original file inside its relevant curriculum topic; 
 | I.3.2.1 Elliptical orbits | `A09-elliptical-review.html` |
 
 **Outstanding:** browser-based visual/interaction regression testing and deeper mathematical/coverage review. The homepage links were verified in source; no browser rendering test has been performed.
+
+## Explicit acceptance update — 2026-12-19
+
+The user confirmed acceptance of **A10 — Stellar Flux, Luminosity and Magnitudes** (`A10.html`), supported by a screenshot identifying the exact lesson. The HTML header and curriculum homepage status were updated accordingly. This acceptance does **not** apply to `A10-newtonian-review.html` (Newtonian Mechanics), which remains a draft. Existing lesson behavior and filenames were preserved.
