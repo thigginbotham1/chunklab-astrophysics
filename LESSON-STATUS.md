@@ -56,3 +56,25 @@ The homepage now links each original file inside its relevant curriculum topic; 
 ## Explicit acceptance update — 2026-12-19
 
 The user confirmed acceptance of **A10 — Stellar Flux, Luminosity and Magnitudes** (`A10.html`), supported by a screenshot identifying the exact lesson. The HTML header and curriculum homepage status were updated accordingly. This acceptance does **not** apply to `A10-newtonian-review.html` (Newtonian Mechanics), which remains a draft. Existing lesson behavior and filenames were preserved.
+
+## Canonical hierarchical lesson IDs — 2026-12-19
+
+The curriculum position is the canonical student-facing lesson identifier. Original HTML filenames remain stable for backwards compatibility; old A-numbers are legacy implementation names only. Where multiple lessons occupy one topic, an additional decimal segment distinguishes them. Existing lesson headings, document titles, and homepage link labels were updated; instructional text and interaction code were not intentionally changed.
+
+| Canonical ID | Original file |
+|---|---|
+| I.1.1.2.1 | `A01.html` |
+| I.1.1.2.2 | `A03.html` |
+| I.1.1.3.1 | `A02.html` |
+| I.1.1.3.2 | `A04.html` |
+| I.1.1.3.3 | `A06.html` |
+| I.1.1.3.4 | `A09.html` |
+| I.1.1.4.1 | `A05.html` |
+| I.1.1.4.2 | `A07.html` |
+| I.1.3.3.1 | `A08.html` |
+| I.2.1.3.1 | `A11.html` |
+| I.2.1.4.1 | `A10.html` |
+| I.3.1.2.1 | `A10-newtonian-review.html` |
+| I.3.2.1.1 | `A09-elliptical-review.html` |
+
+Status: I.2.1.4.1 (Stellar Flux, Luminosity and Magnitudes) explicitly accepted 2026-12-19. Newtonian Mechanics remains a draft. Browser cache may temporarily show previous headings; reload the page.
