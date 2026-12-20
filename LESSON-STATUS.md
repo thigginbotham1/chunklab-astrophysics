@@ -86,3 +86,7 @@ Status: I.2.1.4.1 (Stellar Flux, Luminosity and Magnitudes) explicitly accepted 
 ## New Physical Optics draft — 2026-12-19
 
 **I.1.2.1.2 — Lenses and Mirrors** (`I.1.2.1.2-lenses-mirrors.html`) created as a **draft for user review**. Four interactive sections: converging lenses and thin-lens equation; diverging lenses and virtual images; concave mirror focal geometry; thin lensmaker's equation. Includes student-adjustable graphics, numerical values, optional derivations, and paraxial/sign-convention qualifications. Not accepted. Original I.1.2.1.1 remains accepted and unchanged.
+
+## Diagram correction — 2026-12-20
+
+**I.1.2.1.2 — Lenses and Mirrors** remains **Draft for review**. After user raised concerns about the diagrams, the lesson was revised: lens image displays now adapt their scale to calculated image positions and distinguish virtual backward extensions; spherical-mirror reflections are computed from local surface normals instead of forcing rays to a nominal focus; the mirror readout distinguishes exact ray-axis crossing from paraxial R/2; lensmaker focal graphics use calculated focal length with adaptive scale. Source inspection confirmed updated geometry code, but browser-based interaction/visual regression testing remains outstanding. User acceptance is still required.
