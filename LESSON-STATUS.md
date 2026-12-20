@@ -78,3 +78,7 @@ The curriculum position is the canonical student-facing lesson identifier. Origi
 | I.3.2.1.1 | `A09-elliptical-review.html` |
 
 Status: I.2.1.4.1 (Stellar Flux, Luminosity and Magnitudes) explicitly accepted 2026-12-19. Newtonian Mechanics remains a draft. Browser cache may temporarily show previous headings; reload the page.
+
+## Explicit acceptance — 2026-12-19
+
+**I.1.2.1.1 — Reflection and Refraction** (`I.1.2.1.1-reflection-refraction.html`) was explicitly accepted by the user. Lesson and homepage status labels updated to Accepted. Mathematical explanations, interactive behavior, and original filename remain unchanged. This acceptance does not extend to other lessons in Physical Optics.
