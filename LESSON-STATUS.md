@@ -82,3 +82,7 @@ Status: I.2.1.4.1 (Stellar Flux, Luminosity and Magnitudes) explicitly accepted 
 ## Explicit acceptance — 2026-12-19
 
 **I.1.2.1.1 — Reflection and Refraction** (`I.1.2.1.1-reflection-refraction.html`) was explicitly accepted by the user. Lesson and homepage status labels updated to Accepted. Mathematical explanations, interactive behavior, and original filename remain unchanged. This acceptance does not extend to other lessons in Physical Optics.
+
+## New Physical Optics draft — 2026-12-19
+
+**I.1.2.1.2 — Lenses and Mirrors** (`I.1.2.1.2-lenses-mirrors.html`) created as a **draft for user review**. Four interactive sections: converging lenses and thin-lens equation; diverging lenses and virtual images; concave mirror focal geometry; thin lensmaker's equation. Includes student-adjustable graphics, numerical values, optional derivations, and paraxial/sign-convention qualifications. Not accepted. Original I.1.2.1.1 remains accepted and unchanged.
