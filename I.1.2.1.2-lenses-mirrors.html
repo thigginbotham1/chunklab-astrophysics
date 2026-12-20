@@ -11,7 +11,7 @@ const $=id=>document.getElementById(id),fmt=(v,n=1)=>Number(v).toFixed(n),NS="ht
 function E(tag,props={},text){let e=document.createElementNS(NS,tag);for(let [k,v] of Object.entries(props))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;return e}
 function L(s,x,y,X,Y,c=C.ray,dash=""){if(![x,y,X,Y].every(Number.isFinite))return;let a={x1:x,y1:y,x2:X,y2:Y,stroke:c,"stroke-width":2.4,"stroke-linecap":"round"};if(dash)a["stroke-dasharray"]=dash;s.append(E("line",a))}
 function T(s,x,y,v,c="#cbdce6"){s.append(E("text",{x,y,fill:c,"font-size":13,"font-family":"system-ui"},v))}
-function arrow(s,x,y,h,c,label){if(!Number.isFinite(x)||!Number.isFinite(h))return;let tip=180-h;L(s,x,180,x,tip,c);L(s,x,tip,x-5,tip+(h>=0?9:-9),c);L(s,x,tip,x+5,tip+(h>=0?9:-9),c);T(s,x+7,tip-5,label,c)}
+function arrow(s,x,h,c,label){if(!Number.isFinite(x)||!Number.isFinite(h))return;let tip=180-h;L(s,x,180,x,tip,c);L(s,x,tip,x-5,tip+(h>=0?9:-9),c);L(s,x,tip,x+5,tip+(h>=0?9:-9),c);T(s,x+7,tip-5,label,c)}
 function init(id){let s=$(id);s.replaceChildren();s.append(E("rect",{width:640,height:360,fill:"#081d2c"}));L(s,10,180,630,180,C.axis,"6 6");T(s,14,170,"optical axis");return s}
 function lens(s,div=false){s.append(E("path",{d:div?"M320 80 Q345 180 320 280 Q295 180 320 80":"M320 80 Q293 180 320 280 Q347 180 320 80",fill:"#2b738a66",stroke:"#92dbe9","stroke-width":2}));T(s,328,77,div?"diverging lens":"converging lens")}
 function point(s,x,lab){if(x<15||x>625)return;L(s,x,175,x,185,C.obj);T(s,x-15,201,lab,C.obj)}
